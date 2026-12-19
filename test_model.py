@@ -240,6 +240,26 @@ def test_fan_heat_lowers_dec_target():
     assert abs(hb["q_rej_kw"][0] - (30000.0 + hb["fan_kw_e"][0])) < 1e-9  # free cooling: fan heat still rejected
 
 
+
+def test_replenishment_aws_formula():
+    # WPM p. 3: V_rep = W - W_sustainable - V_reused; recycled supply is sustainable. p. 4: basin rule > 25 Mgal/yr
+    r = m.replenishment(500000.0, "potable", "denver_co")
+    assert r["replenish_m3"] == 500000.0 and r["basin_rep_m3_if_scarce_extreme"] == 500000.0
+    assert m.replenishment(500000.0, "recycled", "denver_co")["replenish_m3"] == 0.0
+    small = m.replenishment(90000.0, "potable", "denver_co")             # 90,000 m3 < 25 Mgal = 94,635 m3
+    assert not small["above_25mgal"] and small["basin_rep_m3_if_scarce_extreme"] == 0.0
+    assert m.replenishment(500000.0, "potable", "new_carlisle_in")["basin_rep_m3_if_scarce_extreme"] == 0.0  # High only
+
+
+
+def test_vwba_leak_eq9():
+    # VWBA 2019 eq. (9): VWB = W_baseline - W_with-project. Utility loses 1000, UARL 250 -> ILI 4.
+    v = m.vwba_leak_project(100.0, 1000.0, 250.0, 400.0, 1.0)
+    assert v["real_loss_reduction_m3_yr"] == 100.0 and abs(v["pct_of_real_losses"] - 10.0) < 1e-12
+    assert v["ili_before"] == 4.0 and abs(v["ili_after"] - 3.6) < 1e-12 and v["feasible"]
+    assert m.vwba_leak_project(100.0, 1000.0, 250.0, 400.0, 0.5)["real_loss_reduction_m3_yr"] == 200.0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

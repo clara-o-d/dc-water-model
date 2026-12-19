@@ -3,7 +3,7 @@
 Cooling-water withdrawal, consumption, WUE, elevation penalty and replenishment for a nominal
 30 MW (IT) data center. **All outputs are nominal estimates from public data, not AWS internal numbers.**
 
-Status: milestones 1–4 (weather and psychrometrics; Designs A, B, C at detailed sites and globally; COC from cited water quality; elevation penalty).
+Status: milestones 1–5 (weather and psychrometrics; Designs A, B, C at detailed sites and globally; COC from cited water quality; elevation penalty; AWS replenishment and a VWBA leak-reduction example).
 
 ## Run
 
@@ -22,6 +22,7 @@ python maps.py            # global maps from results/global_sites_2024.csv (--re
 | Detailed sites, hourly 2020–2024 | Open-Meteo archive API → `.weather_cache/<site>_<start>_<end>.json` (gitignored) | No |
 | Global hourly 2024, ~14.7k sites | `.weather_cache/global_2024_hourly.npz` (gitignored, 236 MB) | Only to build it once |
 | Global per-site summary | `results/global_sites_2024.csv` (committed) | No |
+| Aqueduct 4.0 + HydroBASINS L6 (water stress) | `.data_cache/` (gitignored, ~360 MB): [Aqueduct zip](https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip), [HydroBASINS](https://www.hydrosheds.org/products/hydrobasins) `hybas_<region>_lev06_v1c` | No (needed only to re-join stress; site values are in `assumptions.py`) |
 
 - **Five-site analysis runs without SAWH_TEAs.** It fetches its own weather.
 - **Global maps** read `results/global_sites_2024.csv`, so they rebuild without the 22 GB cache.
@@ -182,3 +183,66 @@ Figures: `results/scatter_elevation_2024.png` (WUE A/B and fan penalty vs. eleva
 `map_fan_penalty_2024.png`, `map_derate_lost_hours_32c_2024.png`.
 
 Also not modeled: dry-cooler and cooling-tower fan power (the same (p_sea/p)² law applies), and pump power.
+
+## Replenishment (AWS Water Positive Methodology, March 2026)
+Source: [Amazon, Water Positive Methodology](https://sustainability.aboutamazon.com/water-positive-methodology.pdf).
+Page numbers are the printed numbers.
+
+- **Formula (p. 3):** Water Positive % = (Reused Water + Water from Replenishment) /
+  (Total Water Withdrawal − Water from Sustainable Sources) × 100.
+- **Sustainable sources (p. 4):** recycled water and on-site rainwater. So the replenishment needed for
+  100% is V_rep = W_total − W_sustainable − V_reused. Reused water (blowdown sent to third parties) is assumed to be 0.
+- **Scope (p. 4):** water positive globally, and within every water-scarce basin where AWS withdraws more than
+  25 million gallons a year (94,635 m³). Water-scarce is based on the WRI Aqueduct Water Stress score at
+  HydroBASINS level 6.
+- **Projects (p. 4):** VWBA guide; prioritize HydroBASINS level 7 around the facility or its water source
+  (level 5 if needed); at least 10-year benefits; third-party-validated volumes.
+
+The methodology does not say which Aqueduct category counts as "water-scarce". `summary.csv` reports the basin
+requirement both ways: High (40–80%) and above, and Extremely High (>80%) only. The model treats this one 30 MW
+facility as AWS's only withdrawal in its basin (`ASSUMPTION`); AWS applies the 25 Mgal threshold to its basin total.
+Stress is looked up at the facility's basin, not the basin of its water source (e.g. Hayward's Tuolumne supply); the
+methodology allows either (p. 4).
+
+Water stress at the facility basin (Aqueduct 4.0): Umatilla, Denver and Cheyenne are Extremely High; New Carlisle
+is High; Austin is Medium–High; Hayward is Low–Medium; Herndon is Low.
+
+Requirement per facility (2024, m³/yr):
+- **Design B** exceeds the 25 Mgal threshold everywhere (about 0.4–0.67 million m³), so it triggers a basin-level
+  requirement at Umatilla, Denver and Cheyenne, and also at New Carlisle under the ≥ High reading.
+- **Designs A and C** stay below the threshold at every site. They count only toward the global goal.
+- **Recycled water:** Hayward on recycled water needs **zero** replenishment, even though Design B withdraws about
+  1.5× more water than on potable (COC 2.5 vs. 10). The formula rewards switching source, not using less.
+
+Figures: `map_water_stress_2024.png`, `map_design_a_wue_x_stress_2024.png`.
+
+## Replenishment project example (VWBA): Austin Water leak reduction
+Method: WRI *Volumetric Water Benefit Accounting* 1.0 (Reig et al. 2019), p. 31, eq. (9), for leak repair:
+**VWB = W_baseline − W_with-project**, i.e. the cut in real losses. Real losses are water that physically leaks out of
+the distribution network. VWBA 2.0 (2025, p. 44) uses the same form for utility leaks, framed as reduced non-revenue
+water (water produced but not billed).
+
+Inputs (Austin Water is the only candidate utility with a public AWWA M36 water audit; `assumptions.py`):
+
+| Input | Value | Source |
+|---|---|---|
+| Real losses, 2023 | 7,094,324,187 gal (26.9 million m³) | Austin Water 2023 TWDB Water Audit, line 30, p. 2 |
+| UARL, 2023 | 1,698,470,378 gal (6.4 million m³) | same audit, line 35, p. 3 (ILI 4.18, line 36) |
+| Recoverable by proactive leak detection | 4,431.7 MG/yr (16.8 million m³) | Black & Veatch Water Loss Program Review (2024), p. 5-11 (2022 data) |
+| Share of benefit claimed | 1.0 (0.5–1.0) | `ASSUMPTION` |
+
+UARL (unavoidable annual real losses) is the AWWA estimate of the leakage floor for a system's main length,
+connections and pressure. ILI (infrastructure leakage index) = real losses / UARL, so 1.0 means at the floor.
+
+Result (`results/vwba_austin_leak.csv`, nominal estimate from public data): offsetting the Austin Design B
+requirement (483,280 m³/yr) means cutting real losses by **1.8%**. That is 2.9% of what B&V rates as recoverable,
+and it moves the ILI from 4.18 to 4.10. Designs A (6,437 m³/yr) and C (55,731 m³/yr) need well under 1%.
+The leak program could, in principle, cover about 35 such facilities.
+
+Caveats:
+- The audit (2023) and the recoverable estimate (2022) come from different years.
+- Austin is Medium–High stress, so this project counts toward the global goal, not a scarce-basin requirement.
+  Umatilla, Denver and Cheyenne have no public M36 audit.
+- AWS requires at least 10 years of benefit (p. 4) and third-party validation. Leaks come back unless the program
+  keeps running, so the annual VWB is only claimable while the program is funded.
+- Additionality (whether Austin would have fixed the leaks anyway) is not assessed.

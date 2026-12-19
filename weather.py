@@ -131,3 +131,37 @@ if __name__ == "__main__":
     for name, df in detailed_sites().items():
         print(f"{name:16s} elev {df.attrs['elevation_m']:6.0f} m  {len(df)} h  "
               f"mean T {df.t_db_c.mean():5.1f} C  mean RH {df.rh_pct.mean():4.0f} %")
+
+
+# --- WRI Aqueduct 4.0 baseline water stress at points (not weather, but the same "external data" role) ---------
+# Data: Aqueduct 4.0 baseline annual CSV (https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip, 262 MB)
+# keyed by HydroBASINS level-6 pfaf_id; polygons from HydroBASINS v1c level 6
+# (https://data.hydrosheds.org/file/HydroBASINS/standard/hybas_<region>_lev06_v1c.zip). Both go in .data_cache/.
+DATA_CACHE = Path(__file__).resolve().parent / ".data_cache"
+AQ_CSV = DATA_CACHE / "Aqueduct40_waterrisk_download_Y2023M07D05/CVS/Aqueduct40_baseline_annual_y2023m07d05.csv"
+HYBAS_REGIONS = ("na", "af", "ar", "as", "au", "eu", "gr", "sa", "si")
+
+
+def aqueduct_stress(lats, lons):
+    """Point -> HydroBASINS L6 pfaf_id -> Aqueduct 4.0 baseline water stress (bws_raw, bws_score 0-5, bws_cat,
+    bws_label). Aqueduct gives "Arid and Low Water Use" basins score 5 (category -1).
+    Points outside every basin (ocean cells) get NaN."""
+    import cartopy.io.shapereader as sr
+    import shapely
+
+    geoms, pfaf = [], []
+    for r in HYBAS_REGIONS:
+        for rec in sr.Reader(str(DATA_CACHE / "hybas" / f"hybas_{r}_lev06_v1c.shp")).records():
+            geoms.append(rec.geometry)
+            pfaf.append(rec.attributes["PFAF_ID"])
+    tree = shapely.STRtree(geoms)
+    pts = shapely.points(np.asarray(lons, float), np.asarray(lats, float))
+    i_pt, i_geom = tree.query(pts, predicate="within")
+    pfaf_at = np.full(len(pts), -1, dtype=np.int64)
+    pfaf_at[i_pt] = np.asarray(pfaf)[i_geom]
+    aq = (pd.read_csv(AQ_CSV, usecols=["pfaf_id", "bws_raw", "bws_score", "bws_cat", "bws_label"])
+          .drop_duplicates("pfaf_id").set_index("pfaf_id"))  # bws is constant within a pfaf_id (checked)
+    aq[aq[["bws_raw", "bws_score", "bws_cat"]] == -9999] = np.nan  # Aqueduct "No Data"
+    out = aq.reindex(pfaf_at).reset_index().rename(columns={"index": "pfaf_id"})
+    out["pfaf_id"] = pfaf_at
+    return out

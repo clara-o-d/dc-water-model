@@ -95,6 +95,18 @@ def build_summary(chunk: int = 500) -> pd.DataFrame:
     return df
 
 
+def add_stress(df):
+    """Join Aqueduct 4.0 baseline water stress (needs .data_cache/, see weather.aqueduct_stress) and save."""
+    import weather
+
+    st = weather.aqueduct_stress(df["lat"], df["lon"])
+    for c in ("pfaf_id", "bws_raw", "bws_score", "bws_cat", "bws_label"):
+        df[c] = st[c].to_numpy()
+    df.to_csv(SUMMARY_CSV, index=False, float_format="%.6g")
+    print(f"Joined Aqueduct water stress into {SUMMARY_CSV}")
+    return df
+
+
 def world_ax(fig, pos):
     ax = fig.add_subplot(*pos, projection=ccrs.PlateCarree())
     ax.set_global()
@@ -206,6 +218,8 @@ def _detailed_site_rows(df):
 
 if __name__ == "__main__":
     df = build_summary() if ("--refresh" in sys.argv or not SUMMARY_CSV.exists()) else pd.read_csv(SUMMARY_CSV)
+    if "bws_score" not in df:
+        df = add_stress(df)
     plot_map(df, "t_wb_mean_c", "Annual mean wet-bulb temperature (°C)", "viridis",
              RESULTS / "map_mean_wet_bulb_2024.png",
              note="Wet bulb at ISA pressure from grid-cell elevation.")
@@ -237,3 +251,11 @@ if __name__ == "__main__":
              note=f"ASHRAE allowable 32 °C derated 1 K/300 m above 900 m. At the 27 °C default the derate binds only "
                   f"above 2400 m ({n27} sites lose hours).")
     plot_elevation_scatter(df, RESULTS / "scatter_elevation_2024.png")
+    df["a_wue_x_bws"] = df["a_wue_l_kwh"] * df["bws_score"]
+    plot_map(df, "a_wue_x_bws", "Design A WUE x Aqueduct baseline water stress score", "YlOrRd",
+             RESULTS / "map_design_a_wue_x_stress_2024.png", cbar_label="WUE (L/kWh) x stress score (0-5)",
+             note=f"WRI Aqueduct 4.0 baseline water stress score (0-5; 'arid and low water use' = 5) at HydroBASINS "
+                  f"level 6; Design A WUE at COC = {coc:g}. Higher = more water drawn where water is scarce.")
+    plot_map(df, "bws_score", "Aqueduct 4.0 baseline water stress score", "YlOrRd",
+             RESULTS / "map_water_stress_2024.png", cbar_label="Stress score (0-5)",
+             note="WRI Aqueduct 4.0 baseline annual (2023), joined to each site via HydroBASINS v1c level 6.")

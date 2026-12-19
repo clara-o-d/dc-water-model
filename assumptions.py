@@ -267,3 +267,58 @@ WATER_QUALITY["cheyenne_wy"] = {"potable": {"kind": "potable", "quality": {
 # Recycled water is evaluated only where the utility publishes effluent chemistry (Hayward). Austin Water (Type I
 # reclaimed), Loudoun Water (Broad Run WRF; only TDS ~392-413 mg/L and pH 6.9 published, 2020-2023) and Denver
 # Water (Recycling Plant) publish no constituents usable against the COC limits, so they are not modeled.
+
+# --- Replenishment (AWS Water Positive Methodology, March 2026) -------------------------------
+AWS_WPM = "Amazon, Water Positive Methodology (March 2026), https://sustainability.aboutamazon.com/water-positive-methodology.pdf"
+# Printed p. 3: Water Positive % = (Reused Water + Water from Replenishment)
+#                                  / (Total Water Withdrawal - Water from Sustainable Sources) x 100
+#   Sustainable sources = recycled water + on-site rainwater (p. 4). So replenishment needed for 100%:
+#   V_rep = W_total - W_sustainable - V_reused.
+# Printed p. 4: water positive (1) globally and (2) in every water-scarce basin where AWS withdraws
+#   > 25 million gallons/yr; water-scarce from WRI Aqueduct Water Stress at HydroBASINS level 6
+#   ("in some cases" AWS adds regions from experience; not reproducible here).
+BASIN_THRESHOLD_M3 = {"value": 25e6 * 3.785411784e-3, "range": None,
+                      "source": AWS_WPM + ", printed p. 4: '25 million gallons of water per year' (x 3.785 L/gal)"}
+REUSED_FRAC = {"value": 0.0, "range": (0.0, 0.0),
+               "source": "ASSUMPTION: no blowdown sent to third parties for direct reuse (WPM 'Reused Water', p. 3)"}
+SCARCE_BWS_CAT = {"value": None, "range": (3, 4),
+                  "source": AWS_WPM + " does not state which Aqueduct category is 'water-scarce'. Both are reported: "
+                            "bws_cat >= 3 (High, 40-80%, and above) and bws_cat = 4 (Extremely High, >80%). "
+                            "Categories: Kuzma et al. 2023, Aqueduct 4.0 technical note, doi:10.46830/writn.23.00061"}
+# Aqueduct 4.0 baseline water stress at each facility location (weather.aqueduct_stress: point in HydroBASINS v1c
+# level 6 -> Aqueduct40_baseline_annual_y2023m07d05.csv). Facility basin, not supply-source basin (Hayward's supply
+# is Hetch Hetchy, Tuolumne basin; Herndon's is the Potomac).
+AQ_SRC = ("WRI Aqueduct 4.0 baseline annual (Y2023M07D05), https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip, "
+          "joined via HydroBASINS v1c level 6 (https://www.hydrosheds.org/products/hydrobasins)")
+SITE_STRESS = {  # pfaf_id, bws_raw (withdrawal / available supply), bws_cat, label
+    "umatilla_or":     {"pfaf_id": 782506, "bws_raw": 3.714894, "bws_cat": 4, "label": "Extremely High (>80%)"},
+    "hayward_ca":      {"pfaf_id": 774300, "bws_raw": 0.168964, "bws_cat": 1, "label": "Low - Medium (10-20%)"},
+    "austin_tx":       {"pfaf_id": 751810, "bws_raw": 0.343126, "bws_cat": 2, "label": "Medium - High (20-40%)"},
+    "herndon_va":      {"pfaf_id": 731801, "bws_raw": 0.055799, "bws_cat": 0, "label": "Low (<10%)"},
+    "new_carlisle_in": {"pfaf_id": 742829, "bws_raw": 0.712268, "bws_cat": 3, "label": "High (40-80%)"},
+    "denver_co":       {"pfaf_id": 742946, "bws_raw": 2.242618, "bws_cat": 4, "label": "Extremely High (>80%)"},
+    "cheyenne_wy":     {"pfaf_id": 742946, "bws_raw": 2.242618, "bws_cat": 4, "label": "Extremely High (>80%)"},
+}
+
+# --- VWBA example: utility leak reduction at Austin Water -------------------------------------
+# Method: WRI VWBA 1.0 (Reig et al. 2019, working paper), p. 31, eq. (9), leak repair -> "reduced withdrawal":
+#   VWB = Withdrawal_baseline - Withdrawal_with-project  (= reduction in real losses).
+# https://www.wri.org/research/volumetric-water-benefit-accounting-vwba-method-implementing-and-valuing-water-stewardship
+# (VWBA 2.0, 2025, p. 44 uses the same form for utility leaks: "Leak volume without-project - Leak volume with-project",
+#  framed as reduced non-revenue water.)
+GAL_M3 = 3.785411784e-3
+_AUD = ("Austin Water, 2023 TWDB Water Audit Report (AWWA/IWA water balance), reporting period 01/01/2023-12/31/2023, "
+        "https://austin.widen.net/content/vbxpchw7gn/original/2023-TWDB-Water-Loss-Audit.pdf")
+_BV = ("Black & Veatch for Austin Water, Final Water Loss Program Review, Analysis & Optimization (1 Oct 2024; 2022 "
+       "audit year), p. 5-11, https://services.austintexas.gov/edims/document.cfm?id=438212")
+AUSTIN_REAL_LOSS_M3 = {"value": 7_094_324_187 * GAL_M3, "range": None,
+                       "source": _AUD + ", p. 2, line 30 'Total Real Losses' 7,094,324,187 gal"}
+AUSTIN_UARL_M3 = {"value": 1_698_470_378 * GAL_M3, "range": None,
+                  "source": _AUD + ", p. 3, line 35 'Unavoidable Annual Real Losses Volume' 1,698,470,378 gal "
+                            "(line 36 ILI = 4.18)"}
+AUSTIN_RECOVERABLE_M3 = {"value": 4_431.7e6 * GAL_M3, "range": None,
+                         "source": _BV + ": 'Of the current annual real losses (6,913 MG), 4,431.7 MG is calculated to "
+                                   "be potentially recoverable through proactive leak detection annually' (2022)"}
+VWBA_SHARE = {"value": 1.0, "range": (0.5, 1.0),
+              "source": "ASSUMPTION: AWS funds the whole increment and claims all of its benefit (VWBA 2019 p. 21 "
+                        "allocates benefits among co-funders by cost share)"}

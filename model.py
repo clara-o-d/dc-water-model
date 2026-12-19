@@ -260,6 +260,54 @@ def site_supplies():
     return out
 
 
+def replenishment(withdrawal_m3, supply_kind, site):
+    """AWS Water Positive Methodology (March 2026). Volume of replenishment for Water Positive % = 100:
+    V_rep = W_total - W_sustainable - V_reused (p. 3). Recycled supply counts as sustainable (p. 4).
+    Basin rule (p. 4): required within the basin if it is water-scarce and withdrawal > 25 Mgal/yr.
+    ASSUMPTION: this one facility is AWS's only withdrawal in its basin (AWS applies the threshold to the total)."""
+    import assumptions as a
+
+    st = a.SITE_STRESS[site]
+    sustainable_m3 = withdrawal_m3 if supply_kind == "recycled" else 0.0
+    rep_m3 = max(withdrawal_m3 - sustainable_m3 - a.REUSED_FRAC["value"] * withdrawal_m3, 0.0)
+    big = withdrawal_m3 > a.BASIN_THRESHOLD_M3["value"]
+    return {"bws_raw": st["bws_raw"], "bws_label": st["label"], "replenish_m3": rep_m3,
+            "above_25mgal": big,
+            "basin_rep_m3_if_scarce_ge_high": rep_m3 if (big and st["bws_cat"] >= 3) else 0.0,
+            "basin_rep_m3_if_scarce_extreme": rep_m3 if (big and st["bws_cat"] == 4) else 0.0}
+
+
+def vwba_leak_project(target_m3, real_loss_m3, uarl_m3, recoverable_m3, share):
+    """Size a utility leak-reduction project to deliver target_m3/yr of volumetric benefit (VWBA 2019 eq. 9:
+    VWB = W_baseline - W_with-project = reduction in real losses), and check it against what is recoverable."""
+    reduction_m3 = target_m3 / share
+    return {"vwb_m3_yr": target_m3, "real_loss_reduction_m3_yr": reduction_m3,
+            "pct_of_real_losses": 100.0 * reduction_m3 / real_loss_m3,
+            "pct_of_recoverable": 100.0 * reduction_m3 / recoverable_m3,
+            "pct_of_technical_max": 100.0 * reduction_m3 / (real_loss_m3 - uarl_m3),  # RL - UARL
+            "ili_before": real_loss_m3 / uarl_m3, "ili_after": (real_loss_m3 - reduction_m3) / uarl_m3,
+            "feasible": reduction_m3 <= recoverable_m3}
+
+
+def run_vwba(out_csv="results/vwba_austin_leak.csv"):
+    """VWBA example: Austin Water leak reduction sized to each Austin design's AWS replenishment requirement."""
+    import pandas as pd
+
+    import assumptions as a
+
+    summ = pd.read_csv("results/summary.csv")
+    rows = []
+    for r in summ[summ.site == "austin_tx"].itertuples():
+        v = vwba_leak_project(r.replenish_m3, a.AUSTIN_REAL_LOSS_M3["value"], a.AUSTIN_UARL_M3["value"],
+                              a.AUSTIN_RECOVERABLE_M3["value"], a.VWBA_SHARE["value"])
+        rows.append({"site": r.site, "design": r.design, "supply": r.supply, "replenish_m3": r.replenish_m3, **v})
+    out = pd.DataFrame(rows)
+    out.insert(0, "label", "nominal estimate from public data")
+    out.to_csv(out_csv, index=False, float_format="%.6g")
+    print(f"Wrote {out_csv}")
+    return out
+
+
 def fan_penalty_pct(elevation_m):
     """% increase in fan power vs. sea level for the same mass flow and ducting: (p_sea/p)^2 - 1."""
     return ((P_SEA_LEVEL_PA / pressure_from_elevation_m(elevation_m)) ** 2 - 1.0) * 100.0
@@ -354,6 +402,9 @@ def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summar
     out = pd.DataFrame(rows)
     out.to_csv(detail_csv, index=False, float_format="%.6g")
     summ = out[(out.year == 2024) & (out.param == "default")].drop(columns=["year", "param", "value"])
+    rep = pd.DataFrame([replenishment(r.withdrawal_m3, r.supply_kind, r.site) for r in summ.itertuples()],
+                       index=summ.index)
+    summ = pd.concat([summ, rep], axis=1)
     summ.insert(0, "label", "nominal estimate from public data")
     summ.to_csv(summary_csv, index=False, float_format="%.6g")
     print(f"Wrote {detail_csv} and {summary_csv}")
@@ -363,3 +414,4 @@ def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summar
 if __name__ == "__main__":
     run_sites()
     run_elevation()
+    run_vwba()
