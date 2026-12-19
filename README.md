@@ -3,7 +3,7 @@
 Cooling-water withdrawal, consumption, WUE, elevation penalty and replenishment for a nominal
 30 MW (IT) data center. **All outputs are nominal estimates from public data, not AWS internal numbers.**
 
-Status: milestones 1–3 (weather and psychrometrics; Designs A, B, C at detailed sites and globally; COC from cited water quality).
+Status: milestones 1–4 (weather and psychrometrics; Designs A, B, C at detailed sites and globally; COC from cited water quality; elevation penalty).
 
 ## Run
 
@@ -11,7 +11,7 @@ Status: milestones 1–3 (weather and psychrometrics; Designs A, B, C at detaile
 pip install numpy pandas matplotlib scipy cartopy shapely requests psychrolib
 python test_model.py      # plain-assert checks
 python weather.py         # fetch detailed sites (2020-2024); scan SAWH cache if the npz is missing
-python model.py           # Designs A-C at detailed sites -> results/summary.csv, results/sites_detail.csv
+python model.py           # Designs A-C at detailed sites -> results/summary.csv, sites_detail.csv, elevation_sites.csv
 python maps.py            # global maps from results/global_sites_2024.csv (--refresh rebuilds it from the npz)
 ```
 
@@ -129,9 +129,56 @@ Loudoun publishes only TDS, about 410 mg/L, against about 200 mg/L for local pot
 | f_latent | 0.85 | 0.7–1.0 | ASSUMPTION (brief) |
 | h_fg | 2.43 MJ/kg | 2.418–2.442 | IAPWS SR1-86 at 30 °C |
 | Drift | 0.002% of circulating flow | 0.001–0.005% | ASSUMPTION (brief); AP-42 13.4 gives 0.020% for older towers |
+| Data-hall fan power | 0.5 W/cfm | 0.25–1.0 | LBNL-3393E (2009) metric A4, 'threshold of better practice'; range ASSUMPTION |
 | Coolant supply (C) | 32 °C | 30–45 °C | ASHRAE TC 9.9 (2021) liquid cooling classes (W32) |
 | Dry-cooler approach | 5.6 K | 3–8 K | CTI ATC-106 rating 105 °F water / 95 °F air (WSEC Table C403.3.2(7)) |
 | Dry-cooler air ΔT | 10 K | 6–15 K | ASSUMPTION |
 
 Outputs: `results/summary.csv` (2024, defaults, site × design × supply) and `results/sites_detail.csv` (all years and
 one-at-a-time sweeps).
+
+## Elevation penalty
+This tests the claim "AWS avoids building at altitude because cooling is harder". It does so for the same 30 MW,
+the same ducting and the same air mass flow (set by the server ΔT).
+
+- **Fans.** Volume flow V̇ = ṁ/ρ rises, the pressure drop ΔP ∝ ρV̇² ∝ ṁ²/ρ, so P_fan = ΔP·V̇ ∝ ṁ³/ρ². At fixed
+  temperature ρ ∝ p, so P_fan = P_sea·(p_sea/p)². The sea-level fan power is 0.5 W/cfm (LBNL "better practice"),
+  about 7.5% of IT at ΔT 12 K. Fan heat goes into the cooling load: in Design A the economizer/DEC must deliver
+  supply air below t_lim by ΔT_fan = P_fan/(ṁc_p); in Design B it adds to the chilled-water load.
+- **Derate.** ASHRAE's 1 K/300 m derate above 900 m applies to the 32 °C *allowable* limit. Lost economizer hours
+  are counted against the same weather with the derate switched off.
+- **Pressure vs. climate.** Each detailed site is also run on its own weather at 101.325 kPa (`elevation_sites.csv`,
+  case `sea_level`). That isolates what pressure does from what the cooler, drier climate does.
+
+Results for 2024 (`results/elevation_sites.csv`):
+
+| | Denver, 1613 m | Cheyenne, 1841 m |
+|---|---|---|
+| Fan power vs. sea level | +47% | +56% |
+| Mechanical PUE (fans + compressors), Design A | 1.109 (+0.035 from pressure) | 1.116 (+0.041) |
+| Design A water from pressure alone (fan heat), 27 °C setpoint | +10% | +18% |
+| Design A economizer hours lost to the derate: 27 °C / 32 °C setpoint | 0 / 326 | 0 / 303 |
+| Design B water from pressure alone | +3.1% | +3.7% |
+| Design B free-cooling hours from pressure alone | +305 | +287 |
+
+Does the cooler, drier climate offset this with water savings? Only partly, and it depends on the design
+(consumption in L/kWh, 2024):
+- **Design A: no.** Denver (0.067) is second only to Umatilla (0.095), and Cheyenne (0.029) is above Austin (0.019).
+  Dry summer air makes evaporative cooling effective, so it gets used, and humid sites hit the dew-point limit instead.
+- **Design B: slightly.** Denver and Cheyenne (1.425–1.427) are below Austin (1.444), from more free-cooling hours.
+  The spread across all sites is only 3%.
+- **Design C: yes at Cheyenne** (0.026, against Austin 0.166). Denver (0.067) is mid-range.
+
+### Altitude effects not modeled (qualitative only)
+| Effect | What the source says |
+|---|---|
+| Diesel generator derating | Cummins QSK23 G-drive datasheet: "derate by an additional 3.4% per 300 m (1000 ft)" (5.0% for another rating) above the rated altitude ([datasheet, third-party host](https://plantaselectricasdemexico.com/pdf/cummins/QSK23G3.pdf)) |
+| Transformer derating | ABB application note (2022): dry-type transformers "should be de-rated 0.3 per cent for each 100 meters" above 1000 m ([ABB](https://library.e.abb.com/public/8e9939af7be040169659cd305b40af40/ABB%20LVDTT%20Altitude%20Derating%2020220719.pdf)) |
+| Lower dielectric strength of air | ABB low-voltage products at high altitude: IEC 60947 covers equipment up to 2000 m; above that, reduced air pressure lowers breakdown voltage and heat dissipation, and correction factors apply (IEC 60664-1) ([ABB](https://library.e.abb.com/public/5bd0c77145964840a20f59ebb8ad14bf/1SAC200234W0001_G_Application_Note_Low-voltage-high_altitudes.pdf)) |
+| Hard-drive altitude limit | Seagate Exos X24 product manual: operating altitude −304.8 m to 3,048 m ([Seagate](https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drive/enterprise-hard-drives/exos-x24/_shared/files/Seagate_EXOS24_CMR_ISE_SED(10-12-16-20-24TB).pdf)) |
+| Cooling tower capacity at low density | Mitchell & Braun, Purdue ME 418 ch. SM 3: at 3000 m the air density is about 30% lower, but the enthalpy potential rises about 40%; volumetric capacity falls about 2% in the worked example and up to 10% for high-Ntu, low-wet-bulb towers ([Purdue](https://www.purdue.edu/freeform/me418/wp-content/uploads/sites/30/2024/09/Chapter-SM-3-Cooling_towers.pdf)) |
+
+Figures: `results/scatter_elevation_2024.png` (WUE A/B and fan penalty vs. elevation, colored by mean wet bulb),
+`map_fan_penalty_2024.png`, `map_derate_lost_hours_32c_2024.png`.
+
+Also not modeled: dry-cooler and cooling-tower fan power (the same (p_sea/p)² law applies), and pump power.

@@ -120,7 +120,7 @@ def test_constant_wet_bulb_inverse():
 def test_dec_energy_balance():
     # Adiabatic: sensible heat removed from the air = evaporated water x h_fg (IAPWS, at the wet bulb).
     for z_m in (0.0, 1600.0):
-        h = _design_a(38.0, 15.0, z_m, dp_max_c=30.0)
+        h = _design_a(38.0, 15.0, z_m, dp_max_c=30.0, w_per_cfm=0.0)  # fans off: DEC targets t_lim exactly
         sensible_w = (h["m_da_kg_s"] * m.cp_moist_j_kg_k(h["w_in"]) * (38.0 - h["t_out_c"]))[0]
         s = iapws_sat(h["t_wb_c"][0] + 273.15)
         latent_w = h["evap_kg_s"][0] * (s["h_g"] - s["h_f"])
@@ -191,7 +191,7 @@ def test_chiller_cop_at_rating_point():
 
 def test_design_b_tower_balance():
     from assumptions import DESIGN_B_KW as kw
-    h = _design_b([0.0, 35.0], [50.0, 40.0], coc=2.0)
+    h = _design_b([0.0, 35.0], [50.0, 40.0], coc=2.0, w_per_cfm=0.0)
     assert not h["trim_on"][0] and h["trim_on"][1]                         # cold: waterside economizer
     assert abs(h["q_rej_kw"][0] - kw["q_it_kw"]) < 1e-9                    # free cooling rejects Q_IT only
     assert h["q_rej_kw"][1] > kw["q_it_kw"]                                # chiller adds compressor work
@@ -220,6 +220,24 @@ def test_coc_min_over_limits():
     assert m.coc_from_quality({"silica_mg_l": 30.0, "chloride_mg_l": 10.0}, lim, 10.0) == (5.0, "silica_mg_l")
     assert m.coc_from_quality({"silica_mg_l": 5.0, "chloride_mg_l": 5.0}, lim, 10.0) == (10.0, "cap")
     assert m.coc_from_quality({"silica_mg_l": 5.0, "chloride_mg_l": 125.0, "iron": 1.0}, lim, 10.0) == (2.0, "chloride_mg_l")
+
+
+
+def test_fan_law_density_ratio():
+    # Same mass flow and ducting: P ~ m^3 / rho^2. At rho/rho0 = 0.83, P/P0 = 1/0.83^2 = 1.45
+    r = m.fan_kw(100.0, 27.0, 0.83 * 101325.0, 0.5) / m.fan_kw(100.0, 27.0, 101325.0, 0.5)
+    assert abs(r - 1.45) < 0.005, r
+    # Sea level, 0.5 W/cfm, dT 12 K: fan power ~7.5% of IT (1 kW IT -> m = 1/(1.006*12) kg/s -> ~149 cfm)
+    frac = m.fan_kw(1.0 / (1.006 * 12.0), 27.0, 101325.0, 0.5)
+    assert abs(frac - 0.0746) < 0.001, frac
+
+
+def test_fan_heat_lowers_dec_target():
+    h = _design_a(38.0, 15.0, 0.0, dp_max_c=30.0)
+    dt_fan = h["fan_kw_e"][0] * 1e3 / (h["m_da_kg_s"][0] * m.cp_moist_j_kg_k(h["w_in"][0]))
+    assert abs(h["t_out_c"][0] - (27.0 - dt_fan)) < 1e-6 and 0.8 < dt_fan < 1.0
+    hb = _design_b(0.0, 50.0)
+    assert abs(hb["q_rej_kw"][0] - (30000.0 + hb["fan_kw_e"][0])) < 1e-9  # free cooling: fan heat still rejected
 
 
 if __name__ == "__main__":

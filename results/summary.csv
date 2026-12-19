@@ -1,25 +1,25 @@
-label,site,elevation_m,design,supply,supply_kind,coc,coc_limit,withdrawal_m3,consumption_m3,wue_l_kwh,consumption_l_kwh,water_hours,trim_hours,humid_hours,trim_mwh_e
-nominal estimate from public data,umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,38509.7,21052,0.146136,0.0798875,1111,15,0,26.2898
-nominal estimate from public data,umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,620475,340028,2.35456,1.29033,8784,3186,0,5839.1
-nominal estimate from public data,umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,51572.6,28193,0.195706,0.106986,1196,0,0,1.14259e-12
-nominal estimate from public data,hayward_ca,8,A,potable,potable,10,cap,1632.12,1468.9,0.00619351,0.00557416,131,0,25,1.16668e-13
-nominal estimate from public data,hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2423.93,1468.9,0.00919829,0.00557416,131,0,25,1.16668e-13
-nominal estimate from public data,hayward_ca,8,B,potable,potable,10,cap,382637,345221,1.45202,1.31004,8784,5449,0,9952.87
-nominal estimate from public data,hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,568273,345221,2.15647,1.31004,8784,5449,0,9952.87
-nominal estimate from public data,hayward_ca,8,C,potable,potable,10,cap,2344.55,2110.1,0.00889705,0.00800734,159,0,0,1.12904e-13
-nominal estimate from public data,hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,3482.01,2110.1,0.0132134,0.00800734,159,0,0,1.12904e-13
-nominal estimate from public data,austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,5106.67,4009.76,0.0193787,0.0152161,395,1971,4422,8053.46
-nominal estimate from public data,austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,448283,352859,1.70114,1.33902,8784,7013,0,16003.2
-nominal estimate from public data,austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,55731.2,43760.2,0.211488,0.16606,2506,162,0,124.687
-nominal estimate from public data,herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2246.75,1845.93,0.0085259,0.00700488,290,568,1789,2252.54
-nominal estimate from public data,herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,418142,344391,1.58676,1.30689,8784,4563,0,9295.42
-nominal estimate from public data,herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,16493.4,13551,0.0625888,0.051423,867,14,0,7.4218
-nominal estimate from public data,new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,1257.56,830.451,0.00477217,0.00315138,154,287,1212,802.024
-nominal estimate from public data,new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,517400,342515,1.96342,1.29977,8784,4002,0,7809.18
-nominal estimate from public data,new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,8192.62,5410.13,0.0310892,0.0205302,486,6,0,3.29452
-nominal estimate from public data,denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,16553.3,12693.1,0.062816,0.0481673,918,0,15,6.73661e-13
-nominal estimate from public data,denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,439983,338209,1.66964,1.28343,8784,2409,0,4398.46
-nominal estimate from public data,denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,22941.1,17591.2,0.0870564,0.0667548,1017,0,0,8.942e-13
-nominal estimate from public data,cheyenne_wy,1841,A,potable,potable,10,cap,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
-nominal estimate from public data,cheyenne_wy,1841,B,potable,potable,10,cap,373411,336897,1.41701,1.27845,8784,1840,0,3358.83
-nominal estimate from public data,cheyenne_wy,1841,C,potable,potable,10,cap,7694.22,6924.8,0.0291979,0.0262781,569,0,0,4.20003e-13
+label,site,elevation_m,design,supply,supply_kind,coc,coc_limit,withdrawal_m3,consumption_m3,wue_l_kwh,consumption_l_kwh,water_hours,trim_hours,humid_hours,trim_mwh_e,fan_mwh_e,pue_mech,fan_penalty_pct
+nominal estimate from public data,umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,45558.9,24905.5,0.172886,0.094511,1256,27,0,44.7852,19950.1,1.07588,2.40229
+nominal estimate from public data,umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,667888,366011,2.53449,1.38893,8784,3186,0,6285.29,20136.7,1.10027,2.40229
+nominal estimate from public data,umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,51572.6,28193,0.195706,0.106986,1196,0,0,1.14259e-12,0,1,
+nominal estimate from public data,hayward_ca,8,A,potable,potable,10,cap,2171.59,1954.43,0.0082407,0.00741663,170,1,25,0.457142,19426.3,1.07372,0.189894
+nominal estimate from public data,hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,3225.13,1954.43,0.0122387,0.00741663,170,1,25,0.457142,19426.3,1.07372,0.189894
+nominal estimate from public data,hayward_ca,8,B,potable,potable,10,cap,411244,371031,1.56058,1.40798,8784,5449,0,10697,19701.6,1.11536,0.189894
+nominal estimate from public data,hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,610759,371031,2.31769,1.40798,8784,5449,0,10697,19701.6,1.11536,0.189894
+nominal estimate from public data,hayward_ca,8,C,potable,potable,10,cap,2344.55,2110.1,0.00889705,0.00800734,159,0,0,1.12904e-13,0,1,
+nominal estimate from public data,hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,3482.01,2110.1,0.0132134,0.00800734,159,0,0,1.12904e-13,0,1,
+nominal estimate from public data,austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,6436.8,5054.17,0.0244262,0.0191795,482,2319,4422,10134,20131.7,1.11485,4.61846
+nominal estimate from public data,austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,483280,380406,1.83394,1.44356,8784,7013,0,17252.5,20572.5,1.14354,4.61846
+nominal estimate from public data,austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,55731.2,43760.2,0.211488,0.16606,2506,162,0,124.687,0,1.00047,
+nominal estimate from public data,herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,3173.2,2607.1,0.0120416,0.00989336,387,673,1789,2841.07,19886.1,1.08624,2.62158
+nominal estimate from public data,herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,450162,370764,1.70827,1.40697,8784,4563,0,10007.2,20179.8,1.11455,2.62158
+nominal estimate from public data,herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,16493.4,13551,0.0625888,0.051423,867,14,0,7.4218,0,1.00003,
+nominal estimate from public data,new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2008.19,1326.14,0.00762062,0.0050324,204,349,1212,1120.02,20581.4,1.08235,6.04917
+nominal estimate from public data,new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,558345,369620,2.1188,1.40263,8784,4002,0,8427.17,20853.8,1.11111,6.04917
+nominal estimate from public data,new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,8192.62,5410.13,0.0310892,0.0205302,486,6,0,3.29452,0,1.00001,
+nominal estimate from public data,denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,22969.6,17613.1,0.0871646,0.0668378,1149,0,15,1.62205e-12,28779.5,1.10921,47.6402
+nominal estimate from public data,denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,488456,375471,1.85358,1.42483,8784,2409,0,4883.05,29032.4,1.1287,47.6402
+nominal estimate from public data,denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,22941.1,17591.2,0.0870564,0.0667548,1017,0,0,8.942e-13,0,1,
+nominal estimate from public data,cheyenne_wy,1841,A,potable,potable,10,cap,8519.84,7667.86,0.0323309,0.0290978,692,0,0,8.80651e-13,30465.4,1.11561,56.1838
+nominal estimate from public data,cheyenne_wy,1841,B,potable,potable,10,cap,416931,376161,1.58216,1.42745,8784,1840,0,3750.29,30712.4,1.13078,56.1838
+nominal estimate from public data,cheyenne_wy,1841,C,potable,potable,10,cap,7694.22,6924.8,0.0291979,0.0262781,569,0,0,4.20003e-13,0,1,

@@ -52,11 +52,19 @@ COC_SCENARIO = {"value": 4.0, "range": (3.0, 6.0),
                 "source": "ASSUMPTION: fixed COC scenario for the global maps (no global water quality data); "
                           "detailed sites use COC from cited supply water quality (WATER_QUALITY below)"}
 
+# Data-hall fan power at sea level. Total supply + return fan power per unit airflow.
+FAN_W_PER_CFM = {"value": 0.5, "range": (0.25, 1.0),
+                 "source": "LBNL-3393E, Mathew et al., Self-benchmarking Guide for Data Centers (2009), metric A4 "
+                           "Airflow Efficiency, PDF p. 17: 'the LBNL database suggest that 0.5 W/cfm might be considered "
+                           "a threshold of better practice'. https://eta-publications.lbl.gov/sites/default/files/"
+                           "lbnl-3393e.pdf ; range ASSUMPTION. At dT_server 12 K this is ~7.5% of IT load at sea level"}
+
 # Keyword arguments for model.design_a at the default values (COC replaced per site/supply).
 DESIGN_A_KW = {"q_it_kw": Q_IT_KW["value"], "t_sup_c": T_SUP_C["value"], "t_allow_sea_c": T_ALLOW_MAX_SEA_C["value"],
                "derate_k_per_m": DERATE_K_PER_M["value"], "derate_above_m": DERATE_ABOVE_M["value"],
                "dt_server_k": DT_SERVER_K["value"], "eps_dec": EPS_DEC["value"], "dp_max_c": DP_MAX_C["value"],
-               "cop_trim": COP_TRIM["value"], "coc": COC_SCENARIO["value"]}
+               "cop_trim": COP_TRIM["value"], "coc": COC_SCENARIO["value"],
+               "w_per_cfm": FAN_W_PER_CFM["value"]}
 
 
 # --- Shared water / evaporation constants -----------------------------------------------------
@@ -123,7 +131,8 @@ DESIGN_B_KW = {"q_it_kw": Q_IT_KW["value"], "t_chws_c": T_CHWS_C["value"], "appr
                "range_tower_k": RANGE_TOWER_K["value"], "eta_carnot": _ETA_CARNOT, "lift_min_k": LIFT_MIN_K["value"],
                "lift_max_k": LIFT_MAX_K["value"], "f_latent": F_LATENT["value"], "h_fg_j_kg": H_FG_J_KG["value"],
                "cp_water_j_kg_k": CP_WATER_J_KG_K["value"], "drift_frac": DRIFT_FRAC["value"],
-               "coc": COC_SCENARIO["value"]}
+               "coc": COC_SCENARIO["value"], "t_sup_c": T_SUP_C["value"], "dt_server_k": DT_SERVER_K["value"],
+               "w_per_cfm": FAN_W_PER_CFM["value"]}
 DESIGN_C_KW = {"q_it_kw": Q_IT_KW["value"], "t_coolant_c": T_COOLANT_C["value"], "approach_dry_k": APPROACH_DRY_K["value"],
                "dt_air_k": DT_AIR_DRY_K["value"], "eps_dec": EPS_DEC["value"], "cop_trim": COP_TRIM["value"],
                "coc": COC_SCENARIO["value"]}

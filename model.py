@@ -111,8 +111,20 @@ def _dec(t_db_c, t_wb_c, w_in, t_lim_c, eps_dec, w_max, p_pa):
     return on, w_out, t_out_c, trim_k
 
 
+CFM_PER_M3_S = 2118.88  # 1 m3/s in ft3/min
+
+
+def fan_kw(m_da_kg_s, t_sup_c, p_pa, w_per_cfm):
+    """Data-hall fan power for a fixed dry-air mass flow (same ducting at every site).
+    Sea-level power = w_per_cfm x volumetric flow at sea-level density (dry air at t_sup). Fan laws at fixed m:
+    V ~ 1/rho, dP ~ rho V^2 ~ m^2/rho, so P = dP V ~ m^3/rho^2. At fixed temperature rho ~ p, hence
+    P = P_sea (p_sea / p)^2."""
+    rho_sea = P_SEA_LEVEL_PA / (R_DA_J_KG_K * (t_sup_c + 273.15))  # ponytail: dry air; humidity changes rho <1%
+    return w_per_cfm * CFM_PER_M3_S / 1e3 * m_da_kg_s / rho_sea * (P_SEA_LEVEL_PA / p_pa) ** 2
+
+
 def design_a(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_sup_c, t_allow_sea_c, derate_k_per_m, derate_above_m,
-             dt_server_k, eps_dec, dp_max_c, cop_trim, coc):
+             dt_server_k, eps_dec, dp_max_c, cop_trim, coc, w_per_cfm):
     """Hourly Design A. Inputs broadcast: (hours,) with scalar elevation, or (sites, hours) with (sites, 1).
 
     Each hour:
@@ -122,21 +134,26 @@ def design_a(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_sup_c, t_allow_sea_c, de
         to t_db - eps (t_db - t_wb), and never past the dew-point limit dp_max (ASHRAE A1 allowable).
         Whatever cooling is left is mechanical trim (sensible only, COP cop_trim).
       Air flow: m_da = Q_IT / (c_p dT_server). Evaporation = m_da (w_out - w_in). Bleed = E / (COC - 1).
-    Not modeled: winter humidification, latent (dehumidification) trim, fan heat (fans are milestone 4).
+      Fans: power from fan_kw (rises as (p_sea/p)^2). Fan heat warms the supply air by dT_fan = P_fan/(m c_p),
+        so the economizer/DEC must deliver t_lim - dT_fan.
+    Not modeled: winter humidification, latent (dehumidification) trim.
     """
     p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
     t_lim_c = np.minimum(t_sup_c, t_allow_max_c(elevation_m, t_allow_sea_c, derate_k_per_m, derate_above_m))
     cp = cp_moist_j_kg_k(w_in)
     m_da_kg_s = q_it_kw * 1e3 / (cp * dt_server_k)
+    fan_kw_e = fan_kw(m_da_kg_s, t_lim_c, p_pa, w_per_cfm)
+    t_ctrl_c = t_lim_c - fan_kw_e * 1e3 / (m_da_kg_s * cp)   # air leaving economizer/DEC, before fan heat
 
     w_max = hum_ratio_from_vap_pres(sat_vap_pres_pa(dp_max_c), p_pa) if np.isfinite(dp_max_c) else np.inf
-    dec_on, w_out, t_out_c, trim_k = _dec(t_db_c, t_wb_c, w_in, t_lim_c, eps_dec, w_max, p_pa)
+    dec_on, w_out, t_out_c, trim_k = _dec(t_db_c, t_wb_c, w_in, t_ctrl_c, eps_dec, w_max, p_pa)
 
     evap_kg_s = m_da_kg_s * (w_out - w_in)
     bleed_kg_s = evap_kg_s / (coc - 1.0)
     return {
         "evap_kg_s": evap_kg_s, "bleed_kg_s": bleed_kg_s, "withdrawal_kg_s": evap_kg_s + bleed_kg_s,
         "consumption_kg_s": evap_kg_s, "trim_kw_e": m_da_kg_s * cp * trim_k / 1e3 / cop_trim,
+        "fan_kw_e": fan_kw_e * np.ones_like(t_db_c), "econ_on": ~dec_on,
         "water_on": evap_kg_s > 1e-9, "trim_on": trim_k > 0.05,
         "humid_on": w_in > w_max,  # outdoor air above the dew-point limit (would need dehumidification)
         "t_lim_c": t_lim_c * np.ones_like(t_db_c), "t_out_c": t_out_c, "t_wb_c": t_wb_c,
@@ -154,25 +171,30 @@ def chiller_cop(t_wb_c, *, t_chws_c, approach_tower_k, range_cond_k, eta_carnot,
 
 
 def design_b(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_chws_c, approach_tower_k, approach_hx_k, range_cond_k,
-             range_tower_k, eta_carnot, lift_min_k, lift_max_k, f_latent, h_fg_j_kg, cp_water_j_kg_k, drift_frac, coc):
+             range_tower_k, eta_carnot, lift_min_k, lift_max_k, f_latent, h_fg_j_kg, cp_water_j_kg_k, drift_frac, coc,
+             t_sup_c, dt_server_k, w_per_cfm):
     """Hourly Design B. Free cooling when t_wb + tower approach + HX approach <= t_chws (all-or-nothing).
-    Heat rejected Q_rej = Q_IT (1 + 1/COP) when the chiller runs, else Q_IT.
+    Data-hall (CRAH) fans as in Design A (fan_kw, same air flow); their heat goes to the chilled water.
+    Heat rejected Q_rej = (Q_IT + P_fan)(1 + 1/COP) when the chiller runs, else Q_IT + P_fan.
     E = Q_rej f_latent / h_fg; drift = drift_frac x circulating flow (Q_rej / (c_p range));
     B = E / (COC - 1) - drift; withdrawal = E + B + drift; consumption = E + drift.
-    ponytail: no partial (integrated) economizer and no pump/fan heat; add if B's WUE becomes the headline.
+    ponytail: no partial (integrated) economizer, no pump or tower-fan power; add if B's WUE becomes the headline.
     """
     p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
     free = t_wb_c + approach_tower_k + approach_hx_k <= t_chws_c
     cop = chiller_cop(t_wb_c, t_chws_c=t_chws_c, approach_tower_k=approach_tower_k, range_cond_k=range_cond_k,
                       eta_carnot=eta_carnot, lift_min_k=lift_min_k, lift_max_k=lift_max_k)
-    chiller_kw_e = np.where(free, 0.0, q_it_kw / cop)
-    q_rej_w = (q_it_kw + chiller_kw_e) * 1e3
+    fan_kw_e = fan_kw(q_it_kw * 1e3 / (cp_moist_j_kg_k(0.0) * dt_server_k), t_sup_c, p_pa, w_per_cfm)
+    q_load_kw = q_it_kw + fan_kw_e
+    chiller_kw_e = np.where(free, 0.0, q_load_kw / cop)
+    q_rej_w = (q_load_kw + chiller_kw_e) * 1e3
     evap_kg_s = q_rej_w * f_latent / h_fg_j_kg
     drift_kg_s = drift_frac * q_rej_w / (cp_water_j_kg_k * range_tower_k)
     bleed_kg_s = np.maximum(evap_kg_s / (coc - 1.0) - drift_kg_s, 0.0)
     return {"evap_kg_s": evap_kg_s, "drift_kg_s": drift_kg_s, "bleed_kg_s": bleed_kg_s,
             "withdrawal_kg_s": evap_kg_s + bleed_kg_s + drift_kg_s, "consumption_kg_s": evap_kg_s + drift_kg_s,
-            "trim_kw_e": chiller_kw_e, "water_on": evap_kg_s > 1e-9, "trim_on": ~free,
+            "trim_kw_e": chiller_kw_e, "fan_kw_e": fan_kw_e * np.ones_like(cop), "econ_on": free,
+            "water_on": evap_kg_s > 1e-9, "trim_on": ~free,
             "humid_on": np.zeros_like(free), "t_wb_c": t_wb_c, "cop": cop, "q_rej_kw": q_rej_w / 1e3}
 
 
@@ -182,7 +204,8 @@ def design_c(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_coolant_c, approach_dry_
     """Hourly Design C. Dry only when t_db + approach <= t_coolant. Otherwise pre-cool the dry-cooler inlet air with
     adiabatic pads (DEC, as in A, no dew-point limit: this air never reaches the servers) down to t_coolant - approach.
     Air flow m_da = Q_IT / (c_p dT_air). Any shortfall -> mechanical trim at cop_trim (counted as trim hours).
-    ponytail: 100% of IT heat to liquid (no residual air-cooled load); trim reuses the CRAC COP as a stand-in.
+    ponytail: 100% of IT heat to liquid (no residual air-cooled load, so no data-hall fans); dry-cooler fan power not
+    modeled (same (p_sea/p)^2 law at fixed mass flow); trim reuses the CRAC COP as a stand-in.
     """
     p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
     t_air_req_c = t_coolant_c - approach_dry_k
@@ -193,6 +216,7 @@ def design_c(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_coolant_c, approach_dry_
     bleed_kg_s = evap_kg_s / (coc - 1.0)
     return {"evap_kg_s": evap_kg_s, "bleed_kg_s": bleed_kg_s, "withdrawal_kg_s": evap_kg_s + bleed_kg_s,
             "consumption_kg_s": evap_kg_s, "trim_kw_e": m_da_kg_s * cp * trim_k / 1e3 / cop_trim,
+            "fan_kw_e": np.zeros_like(t_out_c), "econ_on": ~wet_on,
             "water_on": evap_kg_s > 1e-9, "trim_on": trim_k > 0.05, "humid_on": np.zeros_like(wet_on),
             "t_wb_c": t_wb_c, "t_out_c": t_out_c, "m_da_kg_s": m_da_kg_s}
 
@@ -215,7 +239,10 @@ def annual(h, q_it_kw, axis=-1):
     return {"withdrawal_m3": withdrawal_l / 1e3, "consumption_m3": h["consumption_kg_s"].sum(axis) * 3.6,
             "wue_l_kwh": withdrawal_l / it_kwh, "water_hours": h["water_on"].sum(axis),
             "trim_hours": h["trim_on"].sum(axis), "humid_hours": h["humid_on"].sum(axis),
-            "trim_mwh_e": h["trim_kw_e"].sum(axis) / 1e3}
+            "trim_mwh_e": h["trim_kw_e"].sum(axis) / 1e3, "fan_mwh_e": h["fan_kw_e"].sum(axis) / 1e3,
+            "econ_hours": h["econ_on"].sum(axis),
+            # mechanical PUE: fans + compressors only (no electrical losses, pumps or lighting)
+            "pue_mech": 1.0 + (h["fan_kw_e"].sum(axis) + h["trim_kw_e"].sum(axis)) / it_kwh}
 
 
 def site_supplies():
@@ -230,6 +257,49 @@ def site_supplies():
             if "ca_hardness_mg_l_caco3" not in q and "calcium_mg_l" in q:
                 q["ca_hardness_mg_l_caco3"] = q["calcium_mg_l"] * CA_TO_CACO3
             out.setdefault(site, {})[name] = (*coc_from_quality(q, limits, COC_CAP["value"]), sup["kind"])
+    return out
+
+
+def fan_penalty_pct(elevation_m):
+    """% increase in fan power vs. sea level for the same mass flow and ducting: (p_sea/p)^2 - 1."""
+    return ((P_SEA_LEVEL_PA / pressure_from_elevation_m(elevation_m)) ** 2 - 1.0) * 100.0
+
+
+def run_elevation(out_csv="results/elevation_sites.csv"):
+    """Elevation penalty at the detailed sites, 2024. Separates pressure from climate:
+      actual      = site weather at site pressure (what the site gets)
+      sea_level   = same weather at 101.325 kPa (pressure effect removed)
+      no_derate   = site pressure, ASHRAE altitude derate switched off (Design A only)
+    Design A at the 27 C default and at the 32 C allowable setpoint (where the derate can bind)."""
+    import pandas as pd
+
+    import assumptions as a
+    import weather
+
+    supplies = site_supplies()
+    rows = []
+    for site, df in weather.detailed_sites().items():
+        z_m = df.attrs["elevation_m"]
+        yr = df.loc["2024"]
+        t, rh = yr.t_db_c.to_numpy(), yr.rh_pct.to_numpy()
+        coc = next(iter(supplies[site].values()))[0]
+        cases = []
+        for t_sup in (a.T_SUP_C["value"], a.T_ALLOW_MAX_SEA_C["value"]):
+            kw = {**a.DESIGN_A_KW, "t_sup_c": t_sup, "coc": coc}
+            cases += [("A", t_sup, "actual", design_a, z_m, kw), ("A", t_sup, "sea_level", design_a, 0.0, kw),
+                      ("A", t_sup, "no_derate", design_a, z_m, {**kw, "derate_k_per_m": 0.0})]
+        for d, fn, kw in (("B", design_b, a.DESIGN_B_KW), ("C", design_c, a.DESIGN_C_KW)):
+            kw = {**kw, "coc": coc}
+            cases += [(d, np.nan, "actual", fn, z_m, kw), (d, np.nan, "sea_level", fn, 0.0, kw)]
+        for d, t_sup, case, fn, z, kw in cases:
+            h = fn(t, rh, z, **kw)
+            ann = annual(h, kw["q_it_kw"])
+            rows.append({"site": site, "elevation_m": z_m, "p_kpa": pressure_from_elevation_m(z_m) / 1e3,
+                         "design": d, "t_sup_c": t_sup, "case": case, "coc": coc,
+                         **{k: float(v) for k, v in ann.items()}})
+    out = pd.DataFrame(rows)
+    out.to_csv(out_csv, index=False, float_format="%.6g")
+    print(f"Wrote {out_csv}")
     return out
 
 
@@ -278,7 +348,9 @@ def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summar
                                  "wue_l_kwh": withdrawal_m3 * 1e3 / it_kwh,
                                  "consumption_l_kwh": (evap_m3 + extra_m3) * 1e3 / it_kwh,
                                  "water_hours": int(ann["water_hours"]), "trim_hours": int(ann["trim_hours"]),
-                                 "humid_hours": int(ann["humid_hours"]), "trim_mwh_e": ann["trim_mwh_e"]})
+                                 "humid_hours": int(ann["humid_hours"]), "trim_mwh_e": ann["trim_mwh_e"],
+                                 "fan_mwh_e": ann["fan_mwh_e"], "pue_mech": ann["pue_mech"],
+                                 "fan_penalty_pct": fan_penalty_pct(z_m) if d != "C" else np.nan})
     out = pd.DataFrame(rows)
     out.to_csv(detail_csv, index=False, float_format="%.6g")
     summ = out[(out.year == 2024) & (out.param == "default")].drop(columns=["year", "param", "value"])
@@ -290,3 +362,4 @@ def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summar
 
 if __name__ == "__main__":
     run_sites()
+    run_elevation()
