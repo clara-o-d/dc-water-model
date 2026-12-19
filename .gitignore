@@ -1,0 +1,3 @@
+.weather_cache/
+__pycache__/
+*.sqlite
