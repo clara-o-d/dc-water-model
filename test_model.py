@@ -105,6 +105,53 @@ def test_independent_hand_calc_sea_level_and_1600m():
             assert abs(m.t_wb_from_hum_ratio(t_db_c, w_hand, p_pa) - t_wb_c) < 0.01, (p_pa, t_db_c)
 
 
+def _design_a(t_db_c, rh_pct, elevation_m=0.0, **over):
+    from assumptions import DESIGN_A_KW
+    return m.design_a(np.atleast_1d(np.asarray(t_db_c, float)), np.atleast_1d(np.asarray(rh_pct, float)),
+                      elevation_m, **{**DESIGN_A_KW, **over})
+
+
+def test_constant_wet_bulb_inverse():
+    for p_pa in (101325.0, P_1600_PA):
+        w = m.hum_ratio_from_t_wb(35.0, 18.0, p_pa)
+        assert abs(m.t_db_from_t_wb_and_w(18.0, w, p_pa) - 35.0) < 1e-9
+
+
+def test_dec_energy_balance():
+    # Adiabatic: sensible heat removed from the air = evaporated water x h_fg (IAPWS, at the wet bulb).
+    for z_m in (0.0, 1600.0):
+        h = _design_a(38.0, 15.0, z_m, dp_max_c=30.0)
+        sensible_w = (h["m_da_kg_s"] * m.cp_moist_j_kg_k(h["w_in"]) * (38.0 - h["t_out_c"]))[0]
+        s = iapws_sat(h["t_wb_c"][0] + 273.15)
+        latent_w = h["evap_kg_s"][0] * (s["h_g"] - s["h_f"])
+        assert abs(sensible_w / latent_w - 1) < 0.01, (z_m, sensible_w, latent_w)
+        assert abs(h["t_out_c"][0] - 27.0) < 1e-6  # hit the setpoint exactly, no more water than needed
+
+
+def test_fully_latent_rejection_l_per_kwh():
+    # 1 kWh = 3.6 MJ; h_fg ~ 2.43 MJ/kg (IAPWS at ~30 C) -> ~1.48 L per kWh of heat rejected by evaporation
+    s = iapws_sat(303.15)
+    assert abs(3.6e6 / (s["h_g"] - s["h_f"]) - 1.48) < 0.01
+
+
+def test_design_a_modes():
+    h = _design_a([20.0, 40.0], [50.0, 20.0])
+    assert h["evap_kg_s"][0] == 0 and h["evap_kg_s"][1] > 0           # economizer hour uses no water
+    h2 = _design_a(40.0, 20.0, coc=2.0)
+    assert abs(h2["bleed_kg_s"][0] - h2["evap_kg_s"][0]) < 1e-12       # COC = 2 -> B = E (no drift in DEC)
+    h3 = _design_a(45.0, 60.0)                                         # very humid: DEC capped by the dew point
+    assert h3["w_out"][0] <= max(h3["w_in"][0], m.hum_ratio_from_vap_pres(m.sat_vap_pres_pa(17.0), 101325.0)) + 1e-12
+    assert h3["trim_on"][0]
+
+
+def test_elevation_derate_ashrae_note_e():
+    # Allowable 32 C minus 1 K / 300 m above 900 m: equals the 27 C recommended limit at 2400 m
+    assert abs(m.t_allow_max_c(2400.0, 32.0, 1 / 300, 900.0) - 27.0) < 1e-12
+    assert m.t_allow_max_c(500.0, 32.0, 1 / 300, 900.0) == 32.0
+    assert abs(_design_a(20.0, 50.0, 1841.0)["t_lim_c"][0] - 27.0) < 1e-12                # 27 C setpoint: no bind
+    assert abs(_design_a(20.0, 50.0, 1841.0, t_sup_c=32.0)["t_lim_c"][0] - (32 - 941 / 300)) < 1e-12
+
+
 def test_matches_psychrolib_grid():
     rng = np.random.default_rng(0)
     t_db_c = rng.uniform(-30, 45, 300)

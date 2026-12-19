@@ -30,22 +30,30 @@ LABEL = "Nominal estimate from public data (Open-Meteo 2024 hourly)"
 
 
 def build_summary(chunk: int = 500) -> pd.DataFrame:
-    """Per-site 2024 climate summary, psychrometrics at each site's ISA pressure."""
+    """Per-site 2024 summary: climate at each site's ISA pressure, plus Design A at default inputs.
+    Design A water is stored as consumption (evaporation) per kWh; withdrawal at any COC is
+    consumption * COC / (COC - 1), so the map scenario can change without a rerun."""
     import weather
+    from assumptions import DESIGN_A_KW
 
     g = weather.load_global()
     p_pa = m.pressure_from_elevation_m(g["elevation_m"])
     n = len(p_pa)
-    t_wb_mean_c, w_mean = np.empty(n), np.empty(n)
+    cols = {k: np.empty(n) for k in ("t_wb_mean_c", "w_mean_kg_kg", "a_consumption_l_kwh", "a_water_hours",
+                                     "a_trim_hours", "a_humid_hours", "a_trim_mwh_e", "a_t_lim_c")}
     for i in range(0, n, chunk):  # ponytail: chunked to bound memory (~1 GB per float64 array at full size)
         s = slice(i, i + chunk)
-        t, rh, p = g["t_db_c"][s].astype(float), g["rh_pct"][s] / 100.0, p_pa[s, None]
-        w = m.hum_ratio_from_rh(t, rh, p)
-        t_wb_mean_c[s] = m.t_wb_from_hum_ratio(t, w, p).mean(axis=1)
-        w_mean[s] = w.mean(axis=1)
+        h = m.design_a(g["t_db_c"][s].astype(float), g["rh_pct"][s], g["elevation_m"][s, None], **DESIGN_A_KW)
+        a = m.annual(h, DESIGN_A_KW["q_it_kw"])
+        cols["t_wb_mean_c"][s] = h["t_wb_c"].mean(axis=1)
+        cols["w_mean_kg_kg"][s] = h["w_in"].mean(axis=1)
+        cols["a_consumption_l_kwh"][s] = a["consumption_m3"] * 1e3 / (DESIGN_A_KW["q_it_kw"] * h["evap_kg_s"].shape[1])
+        for k in ("water_hours", "trim_hours", "humid_hours", "trim_mwh_e"):
+            cols[f"a_{k}"][s] = a[k]
+        cols["a_t_lim_c"][s] = h["t_lim_c"][:, 0]
+        print(f"  design A: {min(i + chunk, n)}/{n} sites", flush=True)
     df = pd.DataFrame({"lat": g["lat"], "lon": g["lon"], "elevation_m": g["elevation_m"], "p_pa": p_pa,
-                       "source_api": g["api"], "t_db_mean_c": g["t_db_c"].mean(axis=1),
-                       "t_wb_mean_c": t_wb_mean_c, "w_mean_kg_kg": w_mean})
+                       "source_api": g["api"], "t_db_mean_c": g["t_db_c"].mean(axis=1), **cols})
     RESULTS.mkdir(exist_ok=True)
     df.to_csv(SUMMARY_CSV, index=False, float_format="%.6g")
     print(f"Wrote {SUMMARY_CSV}: {len(df)} sites")
@@ -121,3 +129,13 @@ if __name__ == "__main__":
     plot_map(df, "t_wb_mean_c", "Annual mean wet-bulb temperature (°C)", "viridis",
              RESULTS / "map_mean_wet_bulb_2024.png",
              note="Wet bulb at ISA pressure from grid-cell elevation.")
+    coc = 4.0
+    df["a_wue_l_kwh"] = df["a_consumption_l_kwh"] * coc / (coc - 1)
+    design_a_note = ("Design A (outside air + direct evaporative), 30 MW IT, supply 27 °C, server dT 12 K, "
+                     f"dew point <= 17 °C (ASHRAE A1), fixed COC = {coc:g} scenario (no global water-quality data).")
+    plot_map(df, "a_wue_l_kwh", "Design A WUE (L/kWh, withdrawal)", "YlGnBu",
+             RESULTS / "map_design_a_wue_2024.png", note=design_a_note)
+    plot_map(df, "a_water_hours", "Design A water-using hours per year", "YlGnBu",
+             RESULTS / "map_design_a_water_hours_2024.png", note=design_a_note)
+    plot_map(df, "a_trim_hours", "Design A mechanical-trim hours per year", "OrRd",
+             RESULTS / "map_design_a_trim_hours_2024.png", note=design_a_note)
