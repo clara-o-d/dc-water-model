@@ -167,6 +167,61 @@ def test_matches_psychrolib_grid():
             assert abs(rho[i] / psy.GetMoistAirDensity(t_db_c[i], w_ref, p_pa) - 1) < 1e-9
 
 
+
+def _design_b(t_db_c, rh_pct, z_m=0.0, **over):
+    from assumptions import DESIGN_B_KW
+    return m.design_b(np.atleast_1d(t_db_c), np.atleast_1d(rh_pct), z_m, **{**DESIGN_B_KW, **over})
+
+
+def _design_c(t_db_c, rh_pct, z_m=0.0, **over):
+    from assumptions import DESIGN_C_KW
+    return m.design_c(np.atleast_1d(t_db_c), np.atleast_1d(rh_pct), z_m, **{**DESIGN_C_KW, **over})
+
+
+def test_chiller_cop_at_rating_point():
+    # Carnot-fraction chiller returns the code-minimum COP (0.560 kW/ton) at AHRI 550/590 conditions
+    import assumptions as a
+    from assumptions import DESIGN_B_KW as kw
+    t_wb_c = a.T_COND_LVG_RATED_C["value"] - kw["range_cond_k"] - kw["approach_tower_k"]
+    cop = m.chiller_cop(t_wb_c, t_chws_c=a.T_CHWS_RATED_C["value"], approach_tower_k=kw["approach_tower_k"],
+                        range_cond_k=kw["range_cond_k"], eta_carnot=kw["eta_carnot"], lift_min_k=kw["lift_min_k"],
+                        lift_max_k=kw["lift_max_k"])
+    assert abs(cop - 3.517 / 0.560) < 1e-9
+
+
+def test_design_b_tower_balance():
+    from assumptions import DESIGN_B_KW as kw
+    h = _design_b([0.0, 35.0], [50.0, 40.0], coc=2.0)
+    assert not h["trim_on"][0] and h["trim_on"][1]                         # cold: waterside economizer
+    assert abs(h["q_rej_kw"][0] - kw["q_it_kw"]) < 1e-9                    # free cooling rejects Q_IT only
+    assert h["q_rej_kw"][1] > kw["q_it_kw"]                                # chiller adds compressor work
+    # E = Q_rej f_latent / h_fg; COC = 2 -> B = E - drift; withdrawal = E + B + drift = 2E
+    assert np.allclose(h["evap_kg_s"], h["q_rej_kw"] * 1e3 * kw["f_latent"] / kw["h_fg_j_kg"])
+    assert np.allclose(h["bleed_kg_s"], h["evap_kg_s"] - h["drift_kg_s"])
+    assert np.allclose(h["withdrawal_kg_s"], 2 * h["evap_kg_s"])
+    assert np.allclose(h["consumption_kg_s"], h["evap_kg_s"] + h["drift_kg_s"])
+
+
+def test_design_c_modes_and_energy_balance():
+    h = _design_c([20.0, 38.0], [50.0, 15.0])
+    assert h["evap_kg_s"][0] == 0                                          # dry cooler alone
+    t_req_c = 32.0 - 10 / 1.8
+    assert abs(h["t_out_c"][1] - t_req_c) < 1e-6                           # pre-cooled exactly to t_coolant - approach
+    w_in = m.hum_ratio_from_rh(38.0, 0.15, 101325.0)
+    sensible_w = h["m_da_kg_s"][1] * m.cp_moist_j_kg_k(w_in) * (38.0 - h["t_out_c"][1])
+    s = iapws_sat(h["t_wb_c"][1] + 273.15)
+    assert abs(sensible_w / (h["evap_kg_s"][1] * (s["h_g"] - s["h_f"])) - 1) < 0.01
+    assert _design_c(40.0, 60.0)["trim_on"][0]                             # humid: pads cannot reach t_req
+
+
+
+def test_coc_min_over_limits():
+    lim = {"silica_mg_l": 150.0, "chloride_mg_l": 250.0}
+    assert m.coc_from_quality({"silica_mg_l": 30.0, "chloride_mg_l": 10.0}, lim, 10.0) == (5.0, "silica_mg_l")
+    assert m.coc_from_quality({"silica_mg_l": 5.0, "chloride_mg_l": 5.0}, lim, 10.0) == (10.0, "cap")
+    assert m.coc_from_quality({"silica_mg_l": 5.0, "chloride_mg_l": 125.0, "iron": 1.0}, lim, 10.0) == (2.0, "chloride_mg_l")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -92,6 +92,25 @@ def t_allow_max_c(elevation_m, t_allow_sea_c, derate_k_per_m, derate_above_m):
     return t_allow_sea_c - np.maximum(np.asarray(elevation_m, dtype=float) - derate_above_m, 0.0) * derate_k_per_m
 
 
+def _air_state(t_db_c, rh_pct, elevation_m):
+    p_pa = pressure_from_elevation_m(elevation_m)
+    t_db_c = np.asarray(t_db_c, dtype=float)
+    w_in = hum_ratio_from_rh(t_db_c, np.asarray(rh_pct) / 100.0, p_pa)
+    return p_pa, t_db_c, w_in, t_wb_from_hum_ratio(t_db_c, w_in, p_pa)
+
+
+def _dec(t_db_c, t_wb_c, w_in, t_lim_c, eps_dec, w_max, p_pa):
+    """Direct evaporative cooling along the constant-wet-bulb line, only enough to reach t_lim.
+    Limited by effectiveness (t_db - eps (t_db - t_wb)) and humidity ratio w_max. Returns on, w_out, t_out, trim_k."""
+    on = t_db_c > t_lim_c
+    t_target_c = np.maximum(t_lim_c, t_db_c - eps_dec * (t_db_c - t_wb_c))
+    w_out = np.minimum(hum_ratio_from_t_wb(t_target_c, t_wb_c, p_pa), np.maximum(w_in, w_max))
+    w_out = np.where(on, np.maximum(w_out, w_in), w_in)
+    t_out_c = np.where(on, t_db_from_t_wb_and_w(t_wb_c, w_out, p_pa), t_lim_c)
+    trim_k = np.where(on, np.maximum(t_out_c - t_lim_c, 0.0), 0.0)
+    return on, w_out, t_out_c, trim_k
+
+
 def design_a(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_sup_c, t_allow_sea_c, derate_k_per_m, derate_above_m,
              dt_server_k, eps_dec, dp_max_c, cop_trim, coc):
     """Hourly Design A. Inputs broadcast: (hours,) with scalar elevation, or (sites, hours) with (sites, 1).
@@ -105,27 +124,19 @@ def design_a(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_sup_c, t_allow_sea_c, de
       Air flow: m_da = Q_IT / (c_p dT_server). Evaporation = m_da (w_out - w_in). Bleed = E / (COC - 1).
     Not modeled: winter humidification, latent (dehumidification) trim, fan heat (fans are milestone 4).
     """
-    p_pa = pressure_from_elevation_m(elevation_m)
-    t_db_c = np.asarray(t_db_c, dtype=float)
-    w_in = hum_ratio_from_rh(t_db_c, np.asarray(rh_pct) / 100.0, p_pa)
-    t_wb_c = t_wb_from_hum_ratio(t_db_c, w_in, p_pa)
+    p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
     t_lim_c = np.minimum(t_sup_c, t_allow_max_c(elevation_m, t_allow_sea_c, derate_k_per_m, derate_above_m))
     cp = cp_moist_j_kg_k(w_in)
     m_da_kg_s = q_it_kw * 1e3 / (cp * dt_server_k)
 
-    dec_on = t_db_c > t_lim_c
-    t_target_c = np.maximum(t_lim_c, t_db_c - eps_dec * (t_db_c - t_wb_c))
     w_max = hum_ratio_from_vap_pres(sat_vap_pres_pa(dp_max_c), p_pa) if np.isfinite(dp_max_c) else np.inf
-    w_out = np.minimum(hum_ratio_from_t_wb(t_target_c, t_wb_c, p_pa), np.maximum(w_in, w_max))
-    w_out = np.where(dec_on, np.maximum(w_out, w_in), w_in)
-    t_out_c = np.where(dec_on, t_db_from_t_wb_and_w(t_wb_c, w_out, p_pa), t_lim_c)
-    trim_k = np.where(dec_on, np.maximum(t_out_c - t_lim_c, 0.0), 0.0)
+    dec_on, w_out, t_out_c, trim_k = _dec(t_db_c, t_wb_c, w_in, t_lim_c, eps_dec, w_max, p_pa)
 
     evap_kg_s = m_da_kg_s * (w_out - w_in)
     bleed_kg_s = evap_kg_s / (coc - 1.0)
     return {
         "evap_kg_s": evap_kg_s, "bleed_kg_s": bleed_kg_s, "withdrawal_kg_s": evap_kg_s + bleed_kg_s,
-        "trim_kw_e": m_da_kg_s * cp * trim_k / 1e3 / cop_trim,
+        "consumption_kg_s": evap_kg_s, "trim_kw_e": m_da_kg_s * cp * trim_k / 1e3 / cop_trim,
         "water_on": evap_kg_s > 1e-9, "trim_on": trim_k > 0.05,
         "humid_on": w_in > w_max,  # outdoor air above the dew-point limit (would need dehumidification)
         "t_lim_c": t_lim_c * np.ones_like(t_db_c), "t_out_c": t_out_c, "t_wb_c": t_wb_c,
@@ -133,43 +144,149 @@ def design_a(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_sup_c, t_allow_sea_c, de
     }
 
 
+# --- Design B: chilled water + open cooling tower + waterside economizer -----------------------
+
+def chiller_cop(t_wb_c, *, t_chws_c, approach_tower_k, range_cond_k, eta_carnot, lift_min_k, lift_max_k):
+    """COP = eta T_chws / lift, lift = (t_wb + tower approach + condenser range) - t_chws, clamped to the code range.
+    eta is calibrated so the code-minimum centrifugal chiller gives its rated COP at AHRI 550/590 conditions."""
+    lift_k = np.clip(t_wb_c + approach_tower_k + range_cond_k - t_chws_c, lift_min_k, lift_max_k)
+    return eta_carnot * (t_chws_c + 273.15) / lift_k
+
+
+def design_b(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_chws_c, approach_tower_k, approach_hx_k, range_cond_k,
+             range_tower_k, eta_carnot, lift_min_k, lift_max_k, f_latent, h_fg_j_kg, cp_water_j_kg_k, drift_frac, coc):
+    """Hourly Design B. Free cooling when t_wb + tower approach + HX approach <= t_chws (all-or-nothing).
+    Heat rejected Q_rej = Q_IT (1 + 1/COP) when the chiller runs, else Q_IT.
+    E = Q_rej f_latent / h_fg; drift = drift_frac x circulating flow (Q_rej / (c_p range));
+    B = E / (COC - 1) - drift; withdrawal = E + B + drift; consumption = E + drift.
+    ponytail: no partial (integrated) economizer and no pump/fan heat; add if B's WUE becomes the headline.
+    """
+    p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
+    free = t_wb_c + approach_tower_k + approach_hx_k <= t_chws_c
+    cop = chiller_cop(t_wb_c, t_chws_c=t_chws_c, approach_tower_k=approach_tower_k, range_cond_k=range_cond_k,
+                      eta_carnot=eta_carnot, lift_min_k=lift_min_k, lift_max_k=lift_max_k)
+    chiller_kw_e = np.where(free, 0.0, q_it_kw / cop)
+    q_rej_w = (q_it_kw + chiller_kw_e) * 1e3
+    evap_kg_s = q_rej_w * f_latent / h_fg_j_kg
+    drift_kg_s = drift_frac * q_rej_w / (cp_water_j_kg_k * range_tower_k)
+    bleed_kg_s = np.maximum(evap_kg_s / (coc - 1.0) - drift_kg_s, 0.0)
+    return {"evap_kg_s": evap_kg_s, "drift_kg_s": drift_kg_s, "bleed_kg_s": bleed_kg_s,
+            "withdrawal_kg_s": evap_kg_s + bleed_kg_s + drift_kg_s, "consumption_kg_s": evap_kg_s + drift_kg_s,
+            "trim_kw_e": chiller_kw_e, "water_on": evap_kg_s > 1e-9, "trim_on": ~free,
+            "humid_on": np.zeros_like(free), "t_wb_c": t_wb_c, "cop": cop, "q_rej_kw": q_rej_w / 1e3}
+
+
+# --- Design C: closed liquid loop, dry cooler + adiabatic pre-cooling -------------------------
+
+def design_c(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_coolant_c, approach_dry_k, dt_air_k, eps_dec, cop_trim, coc):
+    """Hourly Design C. Dry only when t_db + approach <= t_coolant. Otherwise pre-cool the dry-cooler inlet air with
+    adiabatic pads (DEC, as in A, no dew-point limit: this air never reaches the servers) down to t_coolant - approach.
+    Air flow m_da = Q_IT / (c_p dT_air). Any shortfall -> mechanical trim at cop_trim (counted as trim hours).
+    ponytail: 100% of IT heat to liquid (no residual air-cooled load); trim reuses the CRAC COP as a stand-in.
+    """
+    p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
+    t_air_req_c = t_coolant_c - approach_dry_k
+    cp = cp_moist_j_kg_k(w_in)
+    m_da_kg_s = q_it_kw * 1e3 / (cp * dt_air_k)
+    wet_on, w_out, t_out_c, trim_k = _dec(t_db_c, t_wb_c, w_in, t_air_req_c, eps_dec, np.inf, p_pa)
+    evap_kg_s = m_da_kg_s * (w_out - w_in)
+    bleed_kg_s = evap_kg_s / (coc - 1.0)
+    return {"evap_kg_s": evap_kg_s, "bleed_kg_s": bleed_kg_s, "withdrawal_kg_s": evap_kg_s + bleed_kg_s,
+            "consumption_kg_s": evap_kg_s, "trim_kw_e": m_da_kg_s * cp * trim_k / 1e3 / cop_trim,
+            "water_on": evap_kg_s > 1e-9, "trim_on": trim_k > 0.05, "humid_on": np.zeros_like(wet_on),
+            "t_wb_c": t_wb_c, "t_out_c": t_out_c, "m_da_kg_s": m_da_kg_s}
+
+
+# --- Cycles of concentration --------------------------------------------------------------------
+
+def coc_from_quality(supply, limits, cap):
+    """COC = min(cap, limit_i / supply_i) over constituents present in both dicts (mg/L or uS/cm).
+    Returns (coc, limiting constituent name)."""
+    ratios = {k: limits[k] / v for k, v in supply.items() if k in limits and v and v > 0}
+    k_min = min(ratios, key=ratios.get)
+    return (cap, "cap") if ratios[k_min] >= cap else (ratios[k_min], k_min)
+
+
 def annual(h, q_it_kw, axis=-1):
     """Annual totals from hourly design output (1 h steps; 1 kg water = 1 L)."""
     n_h = h["evap_kg_s"].shape[axis]
     it_kwh = q_it_kw * n_h
     withdrawal_l = h["withdrawal_kg_s"].sum(axis) * 3600.0
-    return {"withdrawal_m3": withdrawal_l / 1e3, "consumption_m3": h["evap_kg_s"].sum(axis) * 3.6,
+    return {"withdrawal_m3": withdrawal_l / 1e3, "consumption_m3": h["consumption_kg_s"].sum(axis) * 3.6,
             "wue_l_kwh": withdrawal_l / it_kwh, "water_hours": h["water_on"].sum(axis),
             "trim_hours": h["trim_on"].sum(axis), "humid_hours": h["humid_on"].sum(axis),
             "trim_mwh_e": h["trim_kw_e"].sum(axis) / 1e3}
 
 
-def run_sites_design_a(out_csv="results/design_a_sites.csv"):
-    """Design A at the detailed sites: every year at defaults, plus one-at-a-time sweeps on 2024."""
+def site_supplies():
+    """{site: {supply: (coc, limiting constituent, kind)}} from the cited water quality in assumptions.py."""
+    from assumptions import CA_TO_CACO3, COC_CAP, COC_LIMITS, WATER_QUALITY
+
+    limits = {k: v["value"] for k, v in COC_LIMITS.items()}
+    out = {}
+    for site, supplies in WATER_QUALITY.items():
+        for name, sup in supplies.items():
+            q = {k: v["value"] for k, v in sup["quality"].items()}
+            if "ca_hardness_mg_l_caco3" not in q and "calcium_mg_l" in q:
+                q["ca_hardness_mg_l_caco3"] = q["calcium_mg_l"] * CA_TO_CACO3
+            out.setdefault(site, {})[name] = (*coc_from_quality(q, limits, COC_CAP["value"]), sup["kind"])
+    return out
+
+
+def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summary.csv"):
+    """Designs A-C at the detailed sites, for every cited water supply.
+    Every weather year at defaults, plus one-at-a-time sweeps on 2024. summary.csv = 2024 defaults."""
     import pandas as pd
 
+    import assumptions as a
     import weather
-    from assumptions import DESIGN_A_KW, DP_MAX_C, DT_SERVER_K, EPS_DEC, T_SUP_C
 
-    sweeps = {"t_sup_c": np.arange(T_SUP_C["range"][0], T_SUP_C["range"][1] + 0.5, 1.0),
-              "dp_max_c": [15.0, 17.0, 21.0, 24.0, np.inf],  # 15 recommended, 17 A1, 21 A2, 24 A3/A4, inf = no limit
-              "eps_dec": list(EPS_DEC["range"]), "dt_server_k": list(DT_SERVER_K["range"])}
+    designs = {"A": (design_a, a.DESIGN_A_KW), "B": (design_b, a.DESIGN_B_KW), "C": (design_c, a.DESIGN_C_KW)}
+    sweeps = {
+        "A": {"t_sup_c": np.arange(a.T_SUP_C["range"][0], a.T_SUP_C["range"][1] + 0.5, 1.0),
+              "dp_max_c": [15.0, 17.0, 21.0, 24.0, np.inf],  # 15 recommended, 17 A1, 21 A2, 24 A3/A4, inf = none
+              "eps_dec": list(a.EPS_DEC["range"]), "dt_server_k": list(a.DT_SERVER_K["range"])},
+        "B": {"t_chws_c": list(a.T_CHWS_C["range"]), "f_latent": list(a.F_LATENT["range"]),
+              "approach_tower_k": list(a.APPROACH_TOWER_K["range"]), "approach_hx_k": list(a.APPROACH_HX_K["range"]),
+              "drift_frac": list(a.DRIFT_FRAC["range"])},
+        "C": {"t_coolant_c": [30.0, 32.0, 35.0, 40.0, 45.0], "dt_air_k": list(a.DT_AIR_DRY_K["range"]),
+              "approach_dry_k": list(a.APPROACH_DRY_K["range"]), "eps_dec": list(a.EPS_DEC["range"])},
+    }
+    supplies = site_supplies()
     rows = []
-    for name, df in weather.detailed_sites().items():
+    for site, df in weather.detailed_sites().items():
         z_m = df.attrs["elevation_m"]
-        cases = [(str(y), "default", np.nan, {}) for y in sorted(set(df.index.year))]
-        cases += [("2024", k, v, {k: v}) for k, vals in sweeps.items() for v in vals]
-        for year, param, value, over in cases:
-            d = df.loc[year]
-            h = design_a(d.t_db_c.to_numpy(), d.rh_pct.to_numpy(), z_m, **{**DESIGN_A_KW, **over})
-            a = annual(h, DESIGN_A_KW["q_it_kw"])
-            rows.append({"site": name, "elevation_m": z_m, "year": int(year), "param": param, "value": value,
-                         "t_lim_c": float(h["t_lim_c"].flat[0]), **{k: float(v) for k, v in a.items()}})
+        for d, (fn, kw) in designs.items():
+            cases = [(str(y), "default", np.nan, {}) for y in sorted(set(df.index.year))]
+            cases += [("2024", k, v, {k: v}) for k, vals in sweeps[d].items() for v in vals]
+            cases += [("2024", "coc", c, {"coc": c}) for c in a.COC_SCENARIO["range"]]
+            for year, param, value, over in cases:
+                yr = df.loc[year]
+                h = fn(yr.t_db_c.to_numpy(), yr.rh_pct.to_numpy(), z_m, **{**kw, **over})
+                # Water scales with COC only through bleed, so evaluate each supply from one hourly run.
+                evap_m3 = h["evap_kg_s"].sum() * 3.6
+                extra_m3 = (h["consumption_kg_s"] - h["evap_kg_s"]).sum() * 3.6  # drift (B only)
+                ann = annual(h, kw["q_it_kw"])
+                it_kwh = kw["q_it_kw"] * len(yr)
+                sup_cases = ({"scenario": (over["coc"], "scenario", "scenario")} if param == "coc" else
+                             supplies.get(site) or {"no_cited_data": (a.COC_SCENARIO["value"], "scenario", "scenario")})
+                for sup, (coc, limit, kind) in sup_cases.items():
+                    withdrawal_m3 = evap_m3 * coc / (coc - 1.0)  # E + B (+ drift, B: blowdown = E/(COC-1) - drift)
+                    rows.append({"site": site, "elevation_m": z_m, "design": d, "supply": sup, "supply_kind": kind,
+                                 "coc": coc, "coc_limit": limit, "year": int(year), "param": param, "value": value,
+                                 "withdrawal_m3": withdrawal_m3, "consumption_m3": evap_m3 + extra_m3,
+                                 "wue_l_kwh": withdrawal_m3 * 1e3 / it_kwh,
+                                 "consumption_l_kwh": (evap_m3 + extra_m3) * 1e3 / it_kwh,
+                                 "water_hours": int(ann["water_hours"]), "trim_hours": int(ann["trim_hours"]),
+                                 "humid_hours": int(ann["humid_hours"]), "trim_mwh_e": ann["trim_mwh_e"]})
     out = pd.DataFrame(rows)
-    out.to_csv(out_csv, index=False, float_format="%.6g")
-    print(f"Wrote {out_csv}")
+    out.to_csv(detail_csv, index=False, float_format="%.6g")
+    summ = out[(out.year == 2024) & (out.param == "default")].drop(columns=["year", "param", "value"])
+    summ.insert(0, "label", "nominal estimate from public data")
+    summ.to_csv(summary_csv, index=False, float_format="%.6g")
+    print(f"Wrote {detail_csv} and {summary_csv}")
     return out
 
 
 if __name__ == "__main__":
-    run_sites_design_a()
+    run_sites()

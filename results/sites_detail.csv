@@ -1,0 +1,475 @@
+site,elevation_m,design,supply,supply_kind,coc,coc_limit,year,param,value,withdrawal_m3,consumption_m3,wue_l_kwh,consumption_l_kwh,water_hours,trim_hours,humid_hours,trim_mwh_e
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2020,default,,33404.5,18261.1,0.126763,0.0692969,1102,23,0,53.8174
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2021,default,,49225.9,26910.2,0.187313,0.102398,1285,121,4,297.612
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2022,default,,43447.1,23751.1,0.165324,0.090377,1194,69,5,130.711
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2023,default,,39755,21732.7,0.151275,0.0826968,1268,12,0,8.04391
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,default,,38509.7,21052,0.146136,0.0798875,1111,15,0,26.2898
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,24,64920.8,35490,0.24636,0.134677,1622,61,0,140.495
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,25,55060.7,30099.9,0.208943,0.114222,1417,38,0,83.5228
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,26,46316.7,25319.8,0.175762,0.0960831,1256,27,0,47.5508
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,27,38509.7,21052,0.146136,0.0798875,1111,15,0,26.2898
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,28,31674.5,17315.4,0.120198,0.065708,955,11,0,13.1331
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,29,25801.8,14105,0.0979122,0.0535254,820,5,0,5.26246
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,30,20699.8,11315.9,0.078551,0.0429412,705,1,0,1.29449
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,31,16423.5,8978.17,0.0623234,0.0340702,576,1,0,0.235166
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_sup_c,32,12929.2,7067.99,0.0490636,0.0268214,468,0,0,6.77424e-13
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dp_max_c,15,37527.6,20515.1,0.142409,0.0778502,1103,80,10,181.387
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dp_max_c,17,38509.7,21052,0.146136,0.0798875,1111,15,0,26.2898
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dp_max_c,21,38676.6,21143.2,0.146769,0.0802339,1111,0,0,9.18286e-13
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dp_max_c,24,38676.6,21143.2,0.146769,0.0802339,1111,0,0,9.18286e-13
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dp_max_c,inf,38676.6,21143.2,0.146769,0.0802339,1111,0,0,9.18286e-13
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,eps_dec,0.75,38509.7,21052,0.146136,0.0798875,1111,15,0,26.2898
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,eps_dec,0.93,38509.7,21052,0.146136,0.0798875,1111,15,0,26.2898
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dt_server_k,10,46211.6,25262.3,0.175363,0.095865,1111,15,0,31.5478
+umatilla_or,100,A,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dt_server_k,20,23105.8,12631.2,0.0876814,0.0479325,1111,15,0,15.7739
+umatilla_or,100,A,scenario,scenario,3,scenario,2024,coc,3,31577.9,21052,0.119831,0.0798875,1111,15,0,26.2898
+umatilla_or,100,A,scenario,scenario,6,scenario,2024,coc,6,25262.3,21052,0.095865,0.0798875,1111,15,0,26.2898
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2020,default,,621224,340439,2.35741,1.29189,8784,3361,0,6164.24
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2021,default,,618866,339146,2.35489,1.29051,8760,3161,0,5860.53
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2022,default,,619884,339704,2.35877,1.29263,8760,3422,0,6302.58
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2023,default,,620551,340070,2.3613,1.29402,8760,3597,0,6591.97
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,default,,620475,340028,2.35456,1.29033,8784,3186,0,5839.1
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_chws_c,10,642843,352286,2.43945,1.33685,8784,7056,0,15549.3
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_chws_c,21,614861,336952,2.33326,1.27866,8784,1883,0,3402.17
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,f_latent,0.7,510979,280171,1.93905,1.06318,8784,3186,0,5839.1
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,f_latent,1,729970,399886,2.77008,1.51748,8784,3186,0,5839.1
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,approach_tower_k,3,615922,337533,2.33729,1.28086,8784,2116,0,3862.69
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,approach_tower_k,7,623038,341433,2.36429,1.29566,8784,3750,0,6951.93
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,approach_hx_k,1,619680,339593,2.35155,1.28868,8784,2997,0,5494.1
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,approach_hx_k,3,622922,341369,2.36385,1.29542,8784,3768,0,6901.48
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,drift_frac,1e-05,620475,339611,2.35456,1.28875,8784,3186,0,5839.1
+umatilla_or,100,B,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,drift_frac,5e-05,620475,341281,2.35456,1.29509,8784,3186,0,5839.1
+umatilla_or,100,B,scenario,scenario,3,scenario,2024,coc,3,508789,340028,1.93074,1.29033,8784,3186,0,5839.1
+umatilla_or,100,B,scenario,scenario,6,scenario,2024,coc,6,407032,340028,1.54459,1.29033,8784,3186,0,5839.1
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2020,default,,45684.9,24974.4,0.173364,0.0947724,1220,0,0,1.27807e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2021,default,,67304.3,36793,0.256105,0.140004,1386,0,0,1.47227e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2022,default,,58696.6,32087.5,0.223351,0.122099,1295,0,0,1.26904e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2023,default,,53638.6,29322.4,0.204104,0.111577,1374,0,0,1.43614e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,default,,51572.6,28193,0.195706,0.106986,1196,0,0,1.14259e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_coolant_c,30,73330.4,40087.3,0.278273,0.152122,1547,0,0,2.95357e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_coolant_c,32,51572.6,28193,0.195706,0.106986,1196,0,0,1.14259e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_coolant_c,35,28158.1,15393.1,0.106854,0.0584133,777,0,0,2.31679e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_coolant_c,40,7937.26,4339.04,0.0301202,0.0164657,315,0,0,6.41295e-13
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,t_coolant_c,45,864.034,472.339,0.00327882,0.00179242,64,0,0,1.53549e-13
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dt_air_k,6,85954.3,46988.3,0.326177,0.17831,1196,0,0,1.90431e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,dt_air_k,15,34381.7,18795.3,0.130471,0.0713241,1196,0,0,7.61726e-13
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,approach_dry_k,3,31002.2,16947.9,0.117647,0.0643134,820,0,0,1.67098e-12
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,approach_dry_k,8,78972.5,43171.6,0.299683,0.163827,1622,3,0,0.868344
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,eps_dec,0.75,51572.2,28192.8,0.195705,0.106985,1196,0,0,0.0589888
+umatilla_or,100,C,usgs_proxy,potable (USGS source-water proxy),2.20588,silica_mg_l,2024,eps_dec,0.93,51572.6,28193,0.195706,0.106986,1196,0,0,1.14259e-12
+umatilla_or,100,C,scenario,scenario,3,scenario,2024,coc,3,42289.5,28193,0.160479,0.106986,1196,0,0,1.14259e-12
+umatilla_or,100,C,scenario,scenario,6,scenario,2024,coc,6,33831.6,28193,0.128383,0.106986,1196,0,0,1.14259e-12
+hayward_ca,8,A,potable,potable,10,cap,2020,default,,1656.31,1490.68,0.00628535,0.00565681,131,3,39,3.70366
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2020,default,,2459.87,1490.68,0.00933467,0.00565681,131,3,39,3.70366
+hayward_ca,8,A,potable,potable,10,cap,2021,default,,222.289,200.06,0.000845848,0.000761263,45,0,14,5.6452e-14
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2021,default,,330.132,200.06,0.00125621,0.000761263,45,0,14,5.6452e-14
+hayward_ca,8,A,potable,potable,10,cap,2022,default,,695.745,626.171,0.00264743,0.00238269,66,4,23,7.58595
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2022,default,,1033.28,626.171,0.00393183,0.00238269,66,4,23,7.58595
+hayward_ca,8,A,potable,potable,10,cap,2023,default,,527.841,475.057,0.00200853,0.00180767,62,5,9,7.55153
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2023,default,,783.922,475.057,0.00298296,0.00180767,62,5,9,7.55153
+hayward_ca,8,A,potable,potable,10,cap,2024,default,,1632.12,1468.9,0.00619351,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,default,,2423.93,1468.9,0.00919829,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,24,4233.26,3809.93,0.0160643,0.0144578,318,12,25,10.7185
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,24,6287.02,3809.93,0.0238578,0.0144578,318,12,25,10.7185
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,25,3105.51,2794.96,0.0117847,0.0106063,241,4,25,2.8458
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,25,4612.15,2794.96,0.0175021,0.0106063,241,4,25,2.8458
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,26,2253.17,2027.85,0.00855027,0.00769524,175,1,25,0.583897
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,26,3346.29,2027.85,0.0126984,0.00769524,175,1,25,0.583897
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,27,1632.12,1468.9,0.00619351,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,27,2423.93,1468.9,0.00919829,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,28,1186.75,1068.08,0.00450346,0.00405312,92,0,25,5.26886e-14
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,28,1762.5,1068.08,0.00668831,0.00405312,92,0,25,5.26886e-14
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,29,857.749,771.974,0.00325497,0.00292947,69,0,25,1.31721e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,29,1273.88,771.974,0.00483411,0.00292947,69,0,25,1.31721e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,30,613.451,552.106,0.00232791,0.00209512,55,0,25,1.27958e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,30,911.066,552.106,0.0034573,0.00209512,55,0,25,1.27958e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,31,417.448,375.703,0.00158412,0.00142571,39,0,25,3.38712e-14
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,31,619.972,375.703,0.00235266,0.00142571,39,0,25,3.38712e-14
+hayward_ca,8,A,potable,potable,10,cap,2024,t_sup_c,32,284.956,256.461,0.00108135,0.000973211,28,0,25,4.51616e-14
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,t_sup_c,32,423.202,256.461,0.00160596,0.000973211,28,0,25,4.51616e-14
+hayward_ca,8,A,potable,potable,10,cap,2024,dp_max_c,15,1558.82,1402.94,0.00591537,0.00532384,131,16,168,19.1155
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,dp_max_c,15,2315.08,1402.94,0.00878521,0.00532384,131,16,168,19.1155
+hayward_ca,8,A,potable,potable,10,cap,2024,dp_max_c,17,1632.12,1468.9,0.00619351,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,dp_max_c,17,2423.93,1468.9,0.00919829,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,dp_max_c,21,1632.12,1468.9,0.00619351,0.00557416,131,0,0,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,dp_max_c,21,2423.93,1468.9,0.00919829,0.00557416,131,0,0,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,dp_max_c,24,1632.12,1468.9,0.00619351,0.00557416,131,0,0,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,dp_max_c,24,2423.93,1468.9,0.00919829,0.00557416,131,0,0,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,dp_max_c,inf,1632.12,1468.9,0.00619351,0.00557416,131,0,0,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,dp_max_c,inf,2423.93,1468.9,0.00919829,0.00557416,131,0,0,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,eps_dec,0.75,1632.12,1468.9,0.00619351,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,eps_dec,0.75,2423.93,1468.9,0.00919829,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,eps_dec,0.93,1632.12,1468.9,0.00619351,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,eps_dec,0.93,2423.93,1468.9,0.00919829,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,dt_server_k,10,1958.54,1762.68,0.00743222,0.006689,131,0,25,1.40001e-13
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,dt_server_k,10,2908.72,1762.68,0.0110379,0.006689,131,0,25,1.40001e-13
+hayward_ca,8,A,potable,potable,10,cap,2024,dt_server_k,20,979.269,881.342,0.00371611,0.0033445,131,0,25,7.00005e-14
+hayward_ca,8,A,recycled,recycled,2.53807,chloride_mg_l,2024,dt_server_k,20,1454.36,881.342,0.00551897,0.0033445,131,0,25,7.00005e-14
+hayward_ca,8,A,scenario,scenario,3,scenario,2024,coc,3,2203.36,1468.9,0.00836124,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,A,scenario,scenario,6,scenario,2024,coc,6,1762.68,1468.9,0.006689,0.00557416,131,0,25,1.16668e-13
+hayward_ca,8,B,potable,potable,10,cap,2020,default,,382120,344755,1.45006,1.30827,8784,5246,0,9583.46
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2020,default,,567505,344755,2.15356,1.30827,8784,5246,0,9583.46
+hayward_ca,8,B,potable,potable,10,cap,2021,default,,379903,342755,1.4456,1.30424,8760,4776,0,8719.06
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2021,default,,564213,342755,2.14693,1.30424,8760,4776,0,8719.06
+hayward_ca,8,B,potable,potable,10,cap,2022,default,,380255,343072,1.44694,1.30545,8760,4911,0,8970.38
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2022,default,,564735,343072,2.14892,1.30545,8760,4911,0,8970.38
+hayward_ca,8,B,potable,potable,10,cap,2023,default,,380699,343473,1.44863,1.30697,8760,5083,0,9287.82
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2023,default,,565395,343473,2.15143,1.30697,8760,5083,0,9287.82
+hayward_ca,8,B,potable,potable,10,cap,2024,default,,382637,345221,1.45202,1.31004,8784,5449,0,9952.87
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,default,,568273,345221,2.15647,1.31004,8784,5449,0,9952.87
+hayward_ca,8,B,potable,potable,10,cap,2024,t_chws_c,10,396202,357459,1.5035,1.35648,8784,8740,0,19647.6
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,t_chws_c,10,588418,357459,2.23292,1.35648,8784,8740,0,19647.6
+hayward_ca,8,B,potable,potable,10,cap,2024,t_chws_c,21,375163,338478,1.42366,1.28445,8784,2552,0,4610.89
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,t_chws_c,21,557172,338478,2.11434,1.28445,8784,2552,0,4610.89
+hayward_ca,8,B,potable,potable,10,cap,2024,f_latent,0.7,315113,284449,1.19578,1.07942,8784,5449,0,9952.87
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,f_latent,0.7,467989,284449,1.77592,1.07942,8784,5449,0,9952.87
+hayward_ca,8,B,potable,potable,10,cap,2024,f_latent,1,450161,405993,1.70826,1.54065,8784,5449,0,9952.87
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,f_latent,1,668556,405993,2.53702,1.54065,8784,5449,0,9952.87
+hayward_ca,8,B,potable,potable,10,cap,2024,approach_tower_k,3,376419,339611,1.42843,1.28875,8784,3018,0,5509.03
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,approach_tower_k,3,559038,339611,2.12143,1.28875,8784,3018,0,5509.03
+hayward_ca,8,B,potable,potable,10,cap,2024,approach_tower_k,7,385850,348120,1.46421,1.32104,8784,6682,0,12248.9
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,approach_tower_k,7,573044,348120,2.17457,1.32104,8784,6682,0,12248.9
+hayward_ca,8,B,potable,potable,10,cap,2024,approach_hx_k,1,381408,344113,1.44736,1.30583,8784,4968,0,9074.86
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,approach_hx_k,1,566448,344113,2.14955,1.30583,8784,4968,0,9074.86
+hayward_ca,8,B,potable,potable,10,cap,2024,approach_hx_k,3,385878,348145,1.46432,1.32113,8784,6718,0,12269.3
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,approach_hx_k,3,573086,348145,2.17474,1.32113,8784,6718,0,12269.3
+hayward_ca,8,B,potable,potable,10,cap,2024,drift_frac,1e-05,382637,344797,1.45202,1.30843,8784,5449,0,9952.87
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,drift_frac,1e-05,568273,344797,2.15647,1.30843,8784,5449,0,9952.87
+hayward_ca,8,B,potable,potable,10,cap,2024,drift_frac,5e-05,382637,346493,1.45202,1.31486,8784,5449,0,9952.87
+hayward_ca,8,B,recycled,recycled,2.53807,chloride_mg_l,2024,drift_frac,5e-05,568273,346493,2.15647,1.31486,8784,5449,0,9952.87
+hayward_ca,8,B,scenario,scenario,3,scenario,2024,coc,3,516560,345221,1.96023,1.31004,8784,5449,0,9952.87
+hayward_ca,8,B,scenario,scenario,6,scenario,2024,coc,6,413248,345221,1.56818,1.31004,8784,5449,0,9952.87
+hayward_ca,8,C,potable,potable,10,cap,2020,default,,2378.42,2140.58,0.00902558,0.00812302,151,0,0,9.03232e-14
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2020,default,,3532.31,2140.58,0.0134043,0.00812302,151,0,0,9.03232e-14
+hayward_ca,8,C,potable,potable,10,cap,2021,default,,404.102,363.692,0.00153768,0.00138391,55,0,0,9.03232e-14
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2021,default,,600.151,363.692,0.00228368,0.00138391,55,0,0,9.03232e-14
+hayward_ca,8,C,potable,potable,10,cap,2022,default,,1074.05,966.646,0.00408695,0.00367826,83,0,0,5.41939e-14
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2022,default,,1595.13,966.646,0.00606973,0.00367826,83,0,0,5.41939e-14
+hayward_ca,8,C,potable,potable,10,cap,2023,default,,862.559,776.303,0.00328219,0.00295397,77,0,0,5.41939e-14
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2023,default,,1281.03,776.303,0.00487454,0.00295397,77,0,0,5.41939e-14
+hayward_ca,8,C,potable,potable,10,cap,2024,default,,2344.55,2110.1,0.00889705,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,default,,3482.01,2110.1,0.0132134,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,t_coolant_c,30,4467.5,4020.75,0.0169532,0.0152579,294,0,0,6.09682e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,t_coolant_c,30,6634.9,4020.75,0.025178,0.0152579,294,0,0,6.09682e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,t_coolant_c,32,2344.55,2110.1,0.00889705,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,t_coolant_c,32,3482.01,2110.1,0.0132134,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,t_coolant_c,35,889.44,800.496,0.00337523,0.00303771,61,0,0,2.03227e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,t_coolant_c,35,1320.95,800.496,0.00501272,0.00303771,61,0,0,2.03227e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,t_coolant_c,40,94.7857,85.3071,0.000359691,0.000323722,15,0,0,5.41939e-14
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,t_coolant_c,40,140.771,85.3071,0.000534194,0.000323722,15,0,0,5.41939e-14
+hayward_ca,8,C,potable,potable,10,cap,2024,t_coolant_c,45,0,0,0,0,0,0,0,0
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,t_coolant_c,45,0,0,0,0,0,0,0,0
+hayward_ca,8,C,potable,potable,10,cap,2024,dt_air_k,6,3907.58,3516.83,0.0148284,0.0133456,159,0,0,1.88173e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,dt_air_k,6,5803.34,3516.83,0.0220224,0.0133456,159,0,0,1.88173e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,dt_air_k,15,1563.03,1406.73,0.00593137,0.00533823,159,0,0,7.52694e-14
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,dt_air_k,15,2321.34,1406.73,0.00880896,0.00533823,159,0,0,7.52694e-14
+hayward_ca,8,C,potable,potable,10,cap,2024,approach_dry_k,3,1029.3,926.369,0.00390596,0.00351537,69,0,0,1.58066e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,approach_dry_k,3,1528.66,926.369,0.00580093,0.00351537,69,0,0,1.58066e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,approach_dry_k,8,5129.46,4616.51,0.0194652,0.0175186,318,0,0,2.84518e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,approach_dry_k,8,7618.01,4616.51,0.0289086,0.0175186,318,0,0,2.84518e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,eps_dec,0.75,2344.55,2110.1,0.00889705,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,eps_dec,0.75,3482.01,2110.1,0.0132134,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,potable,potable,10,cap,2024,eps_dec,0.93,2344.55,2110.1,0.00889705,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,recycled,recycled,2.53807,chloride_mg_l,2024,eps_dec,0.93,3482.01,2110.1,0.0132134,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,scenario,scenario,3,scenario,2024,coc,3,3165.14,2110.1,0.012011,0.00800734,159,0,0,1.12904e-13
+hayward_ca,8,C,scenario,scenario,6,scenario,2024,coc,6,2532.11,2110.1,0.00960881,0.00800734,159,0,0,1.12904e-13
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2020,default,,5160.46,4051.99,0.0195828,0.0153764,468,1870,4193,7815.77
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2021,default,,2698.48,2118.84,0.0102682,0.00806257,244,1484,4535,4912.09
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2022,default,,8247.87,6476.22,0.0313846,0.0246432,676,2200,4041,10644.9
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2023,default,,11875.5,9324.63,0.0451883,0.0354819,698,2331,4089,11240.8
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,default,,5106.67,4009.76,0.0193787,0.0152161,395,1971,4422,8053.46
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,24,10340.5,8119.35,0.0392398,0.0308111,701,3250,4422,16342.7
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,25,8280.1,6501.54,0.0314212,0.0246719,592,2808,4422,13113.6
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,26,6557.42,5148.89,0.024884,0.0195389,482,2354,4422,10359.6
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,27,5106.67,4009.76,0.0193787,0.0152161,395,1971,4422,8053.46
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,28,3860.99,3031.65,0.0146516,0.0115044,324,1652,4422,6117.83
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,29,2834.28,2225.48,0.0107555,0.0084452,260,1338,4422,4531.23
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,30,1976.44,1551.9,0.00750015,0.00588912,206,1063,4422,3241.88
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,31,1258.04,987.816,0.004774,0.00374854,162,838,4422,2230.33
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,t_sup_c,32,696.298,546.733,0.0026423,0.00207473,117,631,4422,1441.69
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,dp_max_c,15,3477.37,2730.43,0.0131959,0.0103614,270,2057,5056,8424.86
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,dp_max_c,17,5106.67,4009.76,0.0193787,0.0152161,395,1971,4422,8053.46
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,dp_max_c,21,15732.9,12353.4,0.0597028,0.0468786,1153,1572,2455,5639.04
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,dp_max_c,24,36015.8,28279.6,0.136672,0.107315,2128,477,265,1050.05
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,dp_max_c,inf,40522.2,31818,0.153773,0.120742,2255,62,0,33.6513
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,eps_dec,0.75,5106.67,4009.76,0.0193787,0.0152161,395,1971,4422,8053.46
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,eps_dec,0.93,5106.67,4009.76,0.0193787,0.0152161,395,1971,4422,8053.46
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,dt_server_k,10,6128.01,4811.71,0.0232544,0.0182594,395,1971,4422,9664.15
+austin_tx,190,A,potable,potable,4.65549,chloride_mg_l,2024,dt_server_k,20,3064,2405.86,0.0116272,0.00912969,395,1971,4422,4832.08
+austin_tx,190,A,scenario,scenario,3,scenario,2024,coc,3,6014.64,4009.76,0.0228242,0.0152161,395,1971,4422,8053.46
+austin_tx,190,A,scenario,scenario,6,scenario,2024,coc,6,4811.71,4009.76,0.0182594,0.0152161,395,1971,4422,8053.46
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2020,default,,446649,351572,1.69493,1.33414,8784,6712,0,14984.2
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2021,default,,445860,350952,1.69658,1.33543,8760,6652,0,15212.3
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2022,default,,444440,349833,1.69117,1.33118,8760,6265,0,14326.5
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2023,default,,445827,350925,1.69645,1.33533,8760,6715,0,15191.7
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,default,,448283,352859,1.70114,1.33902,8784,7013,0,16003.2
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,t_chws_c,10,466533,367224,1.77039,1.39353,8784,8481,0,27382.5
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,t_chws_c,21,442596,348382,1.67955,1.32203,8784,6235,0,12456.9
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,f_latent,0.7,369175,290743,1.40094,1.1033,8784,7013,0,16003.2
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,f_latent,1,527392,414975,2.00134,1.57474,8784,7013,0,16003.2
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,approach_tower_k,3,443568,349147,1.68324,1.32494,8784,6358,0,13063.2
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,approach_tower_k,7,451274,355213,1.71248,1.34795,8784,7387,0,17867.9
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,approach_hx_k,1,447947,352594,1.69986,1.33802,8784,6898,0,15793.3
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,approach_hx_k,3,449431,353762,1.70549,1.34245,8784,7405,0,16718.7
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,drift_frac,1e-05,448283,352425,1.70114,1.33738,8784,7013,0,16003.2
+austin_tx,190,B,potable,potable,4.65549,chloride_mg_l,2024,drift_frac,5e-05,448283,354159,1.70114,1.34395,8784,7013,0,16003.2
+austin_tx,190,B,scenario,scenario,3,scenario,2024,coc,3,527988,352859,2.0036,1.33902,8784,7013,0,16003.2
+austin_tx,190,B,scenario,scenario,6,scenario,2024,coc,6,422391,352859,1.60288,1.33902,8784,7013,0,16003.2
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2020,default,,54390.9,42707.7,0.206401,0.162066,2356,60,0,32.3982
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2021,default,,34749,27284.9,0.132226,0.103824,1902,65,0,29.7513
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2022,default,,74395.9,58415.7,0.28309,0.222282,2762,27,0,12.5419
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2023,default,,81082.3,63665.9,0.308532,0.24226,2761,209,0,219.404
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,default,,55731.2,43760.2,0.211488,0.16606,2506,162,0,124.687
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,t_coolant_c,30,80598.6,63286.1,0.305854,0.240157,3513,1512,0,2128.3
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,t_coolant_c,32,55731.2,43760.2,0.211488,0.16606,2506,162,0,124.687
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,t_coolant_c,35,23682.4,18595.4,0.0898695,0.0705655,1416,0,0,7.6278e-12
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,t_coolant_c,40,2002.02,1571.98,0.00759721,0.00596533,258,0,0,5.78069e-13
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,t_coolant_c,45,15.6865,12.3171,5.95269e-05,4.67405e-05,4,0,0,9.03232e-15
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,dt_air_k,6,92885.4,72933.6,0.352479,0.276767,2506,162,0,207.812
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,dt_air_k,15,37154.1,29173.4,0.140992,0.110707,2506,162,0,83.1247
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,approach_dry_k,3,27382.4,21500.6,0.10391,0.0815902,1537,0,0,0.000168547
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,approach_dry_k,8,85403.2,67058.6,0.324086,0.254472,3728,1843,0,3094.35
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,eps_dec,0.75,53970.3,42377.5,0.204805,0.160813,2506,530,0,520.581
+austin_tx,190,C,potable,potable,4.65549,chloride_mg_l,2024,eps_dec,0.93,56086.3,44038.9,0.212835,0.167118,2506,66,0,44.9577
+austin_tx,190,C,scenario,scenario,3,scenario,2024,coc,3,65640.2,43760.2,0.24909,0.16606,2506,162,0,124.687
+austin_tx,190,C,scenario,scenario,6,scenario,2024,coc,6,52512.2,43760.2,0.199272,0.16606,2506,162,0,124.687
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2020,default,,2811.08,2309.58,0.0106674,0.00876435,226,548,2042,1795.94
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2021,default,,4094.07,3363.69,0.0155787,0.0127994,354,609,1953,2130.69
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2022,default,,3896.26,3201.17,0.0148259,0.012181,380,548,1826,1835.85
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2023,default,,5056.84,4154.7,0.0192422,0.0158094,462,459,1345,1501.39
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,default,,2246.75,1845.93,0.0085259,0.00700488,290,568,1789,2252.54
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,24,6169.58,5068.93,0.0234122,0.0192355,572,1065,1789,4769.51
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,25,4615.55,3792.13,0.017515,0.0143903,469,859,1789,3739.2
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,26,3288.73,2702.02,0.01248,0.0102536,388,684,1789,2916.98
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,27,2246.75,1845.93,0.0085259,0.00700488,290,568,1789,2252.54
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,28,1501.83,1233.9,0.00569911,0.00468239,216,470,1789,1701.43
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,29,962.352,790.668,0.00365191,0.00300041,146,365,1789,1251.08
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,30,597.311,490.751,0.00226666,0.00186229,107,287,1789,902.595
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,31,338.613,278.205,0.00128496,0.00105572,62,232,1789,622.897
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_sup_c,32,189.523,155.712,0.000719197,0.000590892,44,175,1789,407.036
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dp_max_c,15,1103.01,906.234,0.00418568,0.00343896,158,643,2571,2525.44
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dp_max_c,17,2246.75,1845.93,0.0085259,0.00700488,290,568,1789,2252.54
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dp_max_c,21,8058.27,6620.67,0.0305793,0.025124,645,293,554,871.044
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dp_max_c,24,11348.8,9324.17,0.0430661,0.0353831,756,54,20,92.2225
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dp_max_c,inf,11735.9,9642.21,0.0445351,0.03659,763,3,0,0.887752
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,eps_dec,0.75,2246.75,1845.93,0.0085259,0.00700488,290,568,1789,2252.54
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,eps_dec,0.93,2246.75,1845.93,0.0085259,0.00700488,290,568,1789,2252.54
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dt_server_k,10,2696.09,2215.11,0.0102311,0.00840586,290,568,1789,2703.04
+herndon_va,109,A,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dt_server_k,20,1348.05,1107.56,0.00511554,0.00420293,290,568,1789,1351.52
+herndon_va,109,A,scenario,scenario,3,scenario,2024,coc,3,2768.89,1845.93,0.0105073,0.00700488,290,568,1789,2252.54
+herndon_va,109,A,scenario,scenario,6,scenario,2024,coc,6,2215.11,1845.93,0.00840586,0.00700488,290,568,1789,2252.54
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2020,default,,417581,343929,1.58463,1.30514,8784,4256,0,8929.63
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2021,default,,416730,343228,1.58573,1.30604,8760,4363,0,9094.27
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2022,default,,416485,343026,1.5848,1.30528,8760,4371,0,8934.22
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2023,default,,415984,342614,1.58289,1.30371,8760,4313,0,8607.57
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,default,,418142,344391,1.58676,1.30689,8784,4563,0,9295.42
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_chws_c,10,432620,356316,1.6417,1.35214,8784,6927,0,18741.9
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_chws_c,21,414527,341414,1.57304,1.29559,8784,3716,0,6937.23
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,f_latent,0.7,344352,283766,1.30674,1.07683,8784,4563,0,9295.42
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,f_latent,1,491932,405017,1.86677,1.53695,8784,4563,0,9295.42
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,approach_tower_k,3,415143,341922,1.57538,1.29752,8784,3855,0,7339.07
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,approach_tower_k,7,420251,346129,1.59476,1.31348,8784,5012,0,10671.8
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,approach_hx_k,1,417739,344059,1.58523,1.30563,8784,4419,0,9032.56
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,approach_hx_k,3,419440,345460,1.59168,1.31095,8784,5027,0,10142.4
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,drift_frac,1e-05,418142,343968,1.58676,1.30528,8784,4563,0,9295.42
+herndon_va,109,B,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,drift_frac,5e-05,418142,345660,1.58676,1.3117,8784,4563,0,9295.42
+herndon_va,109,B,scenario,scenario,3,scenario,2024,coc,3,515318,344391,1.95552,1.30689,8784,4563,0,9295.42
+herndon_va,109,B,scenario,scenario,6,scenario,2024,coc,6,412254,344391,1.56441,1.30689,8784,4563,0,9295.42
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2020,default,,14607,12001.1,0.0554303,0.0455416,764,2,0,2.24975
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2021,default,,18362.7,15086.8,0.0698734,0.057408,944,2,0,0.584754
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2022,default,,16487.3,13546,0.062737,0.0515447,898,1,0,0.160808
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2023,default,,16184.3,13297,0.061584,0.0505974,895,2,0,0.386923
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,default,,16493.4,13551,0.0625888,0.051423,867,14,0,7.4218
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_coolant_c,30,27064.8,22236.4,0.102705,0.0843822,1341,238,0,274.886
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_coolant_c,32,16493.4,13551,0.0625888,0.051423,867,14,0,7.4218
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_coolant_c,35,6423.83,5277.82,0.024377,0.0200281,416,0,0,1.88776e-12
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_coolant_c,40,468.708,385.09,0.00177864,0.00146133,80,0,0,1.35485e-13
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,t_coolant_c,45,0,0,0,0,0,0,0,0
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dt_air_k,6,27489,22585,0.104315,0.0857049,867,14,0,12.3697
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,dt_air_k,15,10995.6,9033.99,0.0417259,0.034282,867,14,0,4.94786
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,approach_dry_k,3,7474.5,6141.05,0.0283641,0.0233039,461,0,0,1.43614e-12
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,approach_dry_k,8,29703.7,24404.6,0.112719,0.0926099,1441,318,0,437.337
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,eps_dec,0.75,16291.9,13385.4,0.0618241,0.0507947,867,79,0,54.8365
+herndon_va,109,C,potable,potable,5.60538,ca_hardness_mg_l_caco3,2024,eps_dec,0.93,16523.2,13575.4,0.0627017,0.0515157,867,2,0,0.433688
+herndon_va,109,C,scenario,scenario,3,scenario,2024,coc,3,20326.5,13551,0.0771344,0.051423,867,14,0,7.4218
+herndon_va,109,C,scenario,scenario,6,scenario,2024,coc,6,16261.2,13551,0.0617076,0.051423,867,14,0,7.4218
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2020,default,,2145.6,1416.88,0.00814208,0.00537676,211,321,1293,797.998
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2021,default,,1822.81,1203.73,0.00693613,0.00458039,170,344,1657,723.137
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2022,default,,2664.33,1759.43,0.0101382,0.00669496,226,270,1118,702.254
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2023,default,,2354,1554.5,0.00895738,0.00591515,219,174,822,481.108
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,default,,1257.56,830.451,0.00477217,0.00315138,154,287,1212,802.024
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,24,4666.6,3081.67,0.0177087,0.0116942,395,554,1212,2097.48
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,25,3155.76,2083.96,0.0119754,0.00790816,278,446,1212,1570.68
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,26,2068.49,1365.96,0.00784946,0.00518352,204,354,1212,1148.31
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,27,1257.56,830.451,0.00477217,0.00315138,154,287,1212,802.024
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,28,675.576,446.128,0.00256366,0.00169296,114,214,1212,530.811
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,29,306.401,202.337,0.00116272,0.000767823,59,160,1212,327.54
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,30,133.969,88.4688,0.000508384,0.000335719,25,108,1212,187.093
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,31,87.3652,57.6931,0.000331532,0.000218932,12,69,1212,93.185
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_sup_c,32,48.1556,31.8003,0.00018274,0.000120675,8,33,1212,37.2546
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dp_max_c,15,823.933,544.098,0.00312664,0.00206473,106,317,1753,885.206
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dp_max_c,17,1257.56,830.451,0.00477217,0.00315138,154,287,1212,802.024
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dp_max_c,21,4103.17,2709.59,0.0155706,0.0102823,346,102,239,258.176
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dp_max_c,24,5323.11,3515.2,0.0202,0.0133394,407,12,3,25.8756
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dp_max_c,inf,5458.56,3604.65,0.020714,0.0136789,408,2,0,0.206892
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,eps_dec,0.75,1257.56,830.451,0.00477217,0.00315138,154,287,1212,802.024
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,eps_dec,0.93,1257.56,830.451,0.00477217,0.00315138,154,287,1212,802.024
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dt_server_k,10,1509.07,996.541,0.0057266,0.00378165,154,287,1212,962.429
+new_carlisle_in,247,A,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dt_server_k,20,754.537,498.271,0.0028633,0.00189083,154,287,1212,481.214
+new_carlisle_in,247,A,scenario,scenario,3,scenario,2024,coc,3,1245.68,830.451,0.00472707,0.00315138,154,287,1212,802.024
+new_carlisle_in,247,A,scenario,scenario,6,scenario,2024,coc,6,996.541,830.451,0.00378165,0.00315138,154,287,1212,802.024
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2020,default,,515810,341462,1.95738,1.29577,8784,3507,0,6975.21
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2021,default,,516110,341661,1.96389,1.30008,8760,3887,0,7852.67
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2022,default,,514719,340740,1.9586,1.29658,8760,3628,0,7123.37
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2023,default,,514263,340438,1.95686,1.29543,8760,3580,0,6883.73
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,default,,517400,342515,1.96342,1.29977,8784,4002,0,7809.18
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_chws_c,10,532908,352781,2.02227,1.33872,8784,6201,0,15941.3
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_chws_c,21,513038,339627,1.94686,1.28881,8784,3010,0,5521.49
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,f_latent,0.7,426094,282220,1.61693,1.07096,8784,4002,0,7809.18
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,f_latent,1,608706,402810,2.30991,1.52858,8784,4002,0,7809.18
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,approach_tower_k,3,513793,340127,1.94973,1.29071,8784,3175,0,5917.44
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,approach_tower_k,7,519584,343961,1.97171,1.30526,8784,4428,0,8954.57
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,approach_hx_k,1,516896,342181,1.9615,1.2985,8784,3857,0,7544.5
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,approach_hx_k,3,518946,343538,1.96928,1.30365,8784,4446,0,8619.65
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,drift_frac,1e-05,517400,342094,1.96342,1.29817,8784,4002,0,7809.18
+new_carlisle_in,247,B,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,drift_frac,5e-05,517400,343777,1.96342,1.30456,8784,4002,0,7809.18
+new_carlisle_in,247,B,scenario,scenario,3,scenario,2024,coc,3,512511,342515,1.94486,1.29977,8784,4002,0,7809.18
+new_carlisle_in,247,B,scenario,scenario,6,scenario,2024,coc,6,410009,342515,1.55589,1.29977,8784,4002,0,7809.18
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2020,default,,9548.13,6305.27,0.036233,0.0239271,569,0,0,4.83229e-13
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2021,default,,8718.4,5757.34,0.033175,0.0219077,583,6,0,1.74105
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2022,default,,9446.69,6238.28,0.0359463,0.0237377,566,12,0,12.6974
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2023,default,,7188.58,4747.1,0.0273538,0.0180635,435,19,0,31.953
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,default,,8192.62,5410.13,0.0310892,0.0205302,486,6,0,3.29452
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_coolant_c,30,16023.1,10581.1,0.0608042,0.040153,773,65,0,65.1735
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_coolant_c,32,8192.62,5410.13,0.0310892,0.0205302,486,6,0,3.29452
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_coolant_c,35,1873.86,1237.44,0.00711089,0.0046958,166,0,0,8.80651e-13
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_coolant_c,40,10.7948,7.12849,4.09637e-05,2.70511e-05,4,0,0,1.80646e-14
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,t_coolant_c,45,0,0,0,0,0,0,0,0
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dt_air_k,6,13654.4,9016.88,0.0518153,0.0342171,486,6,0,5.49087
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,dt_air_k,15,5461.75,3606.75,0.0207261,0.0136868,486,6,0,2.19635
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,approach_dry_k,3,2424.84,1601.29,0.00920174,0.00607652,205,0,0,5.41939e-13
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,approach_dry_k,8,18222.6,12033.6,0.0691509,0.0456649,865,94,0,110.799
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,eps_dec,0.75,8153.14,5384.06,0.0309393,0.0204313,486,8,0,10.7578
+new_carlisle_in,247,C,usgs_proxy,potable (USGS source-water proxy),2.94435,ca_hardness_mg_l_caco3,2024,eps_dec,0.93,8210.07,5421.65,0.0311554,0.020574,486,0,0,5.10326e-13
+new_carlisle_in,247,C,scenario,scenario,3,scenario,2024,coc,3,8115.2,5410.13,0.0307954,0.0205302,486,6,0,3.29452
+new_carlisle_in,247,C,scenario,scenario,6,scenario,2024,coc,6,6492.16,5410.13,0.0246363,0.0205302,486,6,0,3.29452
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2020,default,,16855.5,12924.8,0.0639627,0.0490466,953,0,3,7.97855e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2021,default,,14205.1,10892.5,0.0540528,0.0414477,797,0,1,5.30649e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2022,default,,15621.1,11978.3,0.0594412,0.0455795,841,0,13,5.75811e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2023,default,,9158.9,7023.04,0.0348512,0.0267239,549,0,15,4.17745e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,default,,16553.3,12693.1,0.062816,0.0481673,918,0,15,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,24,33141.3,25412.8,0.125764,0.0964358,1392,0,15,8.84415e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,25,26876.1,20608.6,0.101989,0.0782051,1235,0,15,1.54679e-12
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,26,21338.2,16362.2,0.0809739,0.0620908,1084,0,15,1.7199e-12
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,27,16553.3,12693.1,0.062816,0.0481673,918,0,15,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,28,12519.4,9599.91,0.0475085,0.0364295,788,0,15,6.58607e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,29,9096.74,6975.38,0.0345201,0.02647,644,0,15,9.52157e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,30,7309.25,5604.73,0.027737,0.0212687,553,0,15,8.20436e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,31,7309.25,5604.73,0.027737,0.0212687,553,0,15,8.20436e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,t_sup_c,32,7309.25,5604.73,0.027737,0.0212687,553,0,15,8.20436e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,dp_max_c,15,16553.3,12693.1,0.062816,0.0481673,918,0,70,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,dp_max_c,17,16553.3,12693.1,0.062816,0.0481673,918,0,15,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,dp_max_c,21,16553.3,12693.1,0.062816,0.0481673,918,0,0,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,dp_max_c,24,16553.3,12693.1,0.062816,0.0481673,918,0,0,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,dp_max_c,inf,16553.3,12693.1,0.062816,0.0481673,918,0,0,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,eps_dec,0.75,16553.3,12693.1,0.062816,0.0481673,918,0,15,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,eps_dec,0.93,16553.3,12693.1,0.062816,0.0481673,918,0,15,6.73661e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,dt_server_k,10,19863.9,15231.7,0.0753792,0.0578008,918,0,15,8.08393e-13
+denver_co,1613,A,potable,potable,4.28816,sulfate_mg_l,2024,dt_server_k,20,9931.97,7615.83,0.0376896,0.0289004,918,0,15,4.04196e-13
+denver_co,1613,A,scenario,scenario,3,scenario,2024,coc,3,19039.6,12693.1,0.072251,0.0481673,918,0,15,6.73661e-13
+denver_co,1613,A,scenario,scenario,6,scenario,2024,coc,6,15231.7,12693.1,0.0578008,0.0481673,918,0,15,6.73661e-13
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2020,default,,439816,338081,1.669,1.28294,8784,2354,0,4297
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2021,default,,439283,337671,1.67155,1.2849,8760,2570,0,4692.04
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2022,default,,439153,337572,1.67105,1.28452,8760,2526,0,4613.28
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2023,default,,439319,337699,1.67169,1.285,8760,2581,0,4714.29
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,default,,439983,338209,1.66964,1.28343,8784,2409,0,4398.46
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,t_chws_c,10,450875,346582,1.71097,1.3152,8784,5103,0,11031.2
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,t_chws_c,21,436252,335342,1.65548,1.27255,8784,1177,0,2126.57
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,f_latent,0.7,362339,278672,1.375,1.0575,8784,2409,0,4398.46
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,f_latent,1,517627,397747,1.96428,1.50936,8784,2409,0,4398.46
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,approach_tower_k,3,436965,335890,1.65819,1.27463,8784,1403,0,2561.02
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,approach_tower_k,7,441773,339585,1.67643,1.28865,8784,3001,0,5488.31
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,approach_hx_k,1,439362,337732,1.66728,1.28162,8784,2202,0,4020.61
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,approach_hx_k,3,441817,339620,1.6766,1.28878,8784,3021,0,5515.6
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,drift_frac,1e-05,439983,337794,1.66964,1.28185,8784,2409,0,4398.46
+denver_co,1613,B,potable,potable,4.28816,sulfate_mg_l,2024,drift_frac,5e-05,439983,339455,1.66964,1.28816,8784,2409,0,4398.46
+denver_co,1613,B,scenario,scenario,3,scenario,2024,coc,3,506068,338209,1.92042,1.28343,8784,2409,0,4398.46
+denver_co,1613,B,scenario,scenario,6,scenario,2024,coc,6,404855,338209,1.53633,1.28343,8784,2409,0,4398.46
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2020,default,,23394.2,17938.7,0.0887758,0.0680733,1052,0,0,9.80007e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2021,default,,19707.9,15112,0.074992,0.0575039,889,0,0,8.62587e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2022,default,,21543.9,16519.9,0.0819783,0.0628609,935,0,0,8.30974e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2023,default,,12846.3,9850.54,0.0488824,0.037483,625,0,0,6.00649e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,default,,22941.1,17591.2,0.0870564,0.0667548,1017,0,0,8.942e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,t_coolant_c,30,36322,27851.7,0.137834,0.105691,1331,0,0,2.39808e-12
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,t_coolant_c,32,22941.1,17591.2,0.0870564,0.0667548,1017,0,0,8.942e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,t_coolant_c,35,9350.16,7169.7,0.0354818,0.0272074,586,0,0,1.60324e-12
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,t_coolant_c,40,664.561,509.585,0.00252186,0.00193376,101,0,0,1.80646e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,t_coolant_c,45,0,0,0,0,0,0,0,0
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,dt_air_k,6,38235.2,29318.7,0.145094,0.111258,1017,0,0,1.49033e-12
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,dt_air_k,15,15294.1,11727.5,0.0580376,0.0445032,1017,0,0,5.96133e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,approach_dry_k,3,10916.1,8370.46,0.0414241,0.031764,644,0,0,1.14259e-12
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,approach_dry_k,8,39769.6,30495.3,0.150917,0.115723,1392,0,0,1.0613e-12
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,eps_dec,0.75,22941.1,17591.2,0.0870564,0.0667548,1017,0,0,8.942e-13
+denver_co,1613,C,potable,potable,4.28816,sulfate_mg_l,2024,eps_dec,0.93,22941.1,17591.2,0.0870564,0.0667548,1017,0,0,8.942e-13
+denver_co,1613,C,scenario,scenario,3,scenario,2024,coc,3,26386.9,17591.2,0.100132,0.0667548,1017,0,0,8.942e-13
+denver_co,1613,C,scenario,scenario,6,scenario,2024,coc,6,21109.5,17591.2,0.0801058,0.0667548,1017,0,0,8.942e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2020,default,,5712.48,5141.23,0.0216776,0.0195098,557,0,0,3.65056e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2021,default,,5743.2,5168.88,0.0218539,0.0196685,555,0,0,3.98928e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2022,default,,7376.68,6639.01,0.0280696,0.0252626,614,0,1,3.95164e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2023,default,,3190.57,2871.52,0.0121407,0.0109266,318,0,0,1.54302e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,default,,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,24,13884.8,12496.3,0.0526897,0.0474207,937,1,0,0.153377
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,25,10376.6,9338.94,0.0393769,0.0354392,792,0,0,9.40867e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,26,7492.91,6743.62,0.0284339,0.0255905,631,0,0,9.59684e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,27,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,28,3452.12,3106.91,0.0131,0.01179,367,0,0,3.95164e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,29,2319.2,2087.28,0.00880085,0.00792077,292,0,0,5.6452e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,30,2319.2,2087.28,0.00880085,0.00792077,292,0,0,5.6452e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,31,2319.2,2087.28,0.00880085,0.00792077,292,0,0,5.6452e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,t_sup_c,32,2319.2,2087.28,0.00880085,0.00792077,292,0,0,5.6452e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,dp_max_c,15,5215.43,4693.89,0.0197914,0.0178123,500,1,16,0.529668
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,dp_max_c,17,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,dp_max_c,21,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,dp_max_c,24,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,dp_max_c,inf,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,eps_dec,0.75,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,eps_dec,0.93,5217.45,4695.71,0.0197991,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,dt_server_k,10,6260.95,5634.85,0.0237589,0.021383,501,0,0,3.92906e-13
+cheyenne_wy,1841,A,potable,potable,10,cap,2024,dt_server_k,20,3130.47,2817.43,0.0118795,0.0106915,501,0,0,1.96453e-13
+cheyenne_wy,1841,A,scenario,scenario,3,scenario,2024,coc,3,7043.56,4695.71,0.0267288,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,A,scenario,scenario,6,scenario,2024,coc,6,5634.85,4695.71,0.021383,0.0178192,501,0,0,3.27422e-13
+cheyenne_wy,1841,B,potable,potable,10,cap,2020,default,,373426,336911,1.41707,1.2785,8784,1846,0,3369.67
+cheyenne_wy,1841,B,potable,potable,10,cap,2021,default,,372807,336352,1.4186,1.27988,8760,1998,0,3647.2
+cheyenne_wy,1841,B,potable,potable,10,cap,2022,default,,372590,336156,1.41777,1.27913,8760,1913,0,3491.97
+cheyenne_wy,1841,B,potable,potable,10,cap,2023,default,,372536,336108,1.41757,1.27895,8760,1892,0,3453.78
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,default,,373411,336897,1.41701,1.27845,8784,1840,0,3358.83
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,t_chws_c,10,382048,344690,1.44979,1.30802,8784,4582,0,9532.03
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,t_chws_c,21,370266,334060,1.40508,1.26768,8784,615,0,1111.17
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,f_latent,0.7,307515,277591,1.16695,1.0534,8784,1840,0,3358.83
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,f_latent,1,439307,396203,1.66707,1.5035,8784,1840,0,3358.83
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,approach_tower_k,3,370780,334524,1.40703,1.26944,8784,810,0,1478.57
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,approach_tower_k,7,374690,338052,1.42187,1.28283,8784,2340,0,4273.39
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,approach_hx_k,1,372933,336466,1.4152,1.27681,8784,1653,0,3017.48
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,approach_hx_k,3,374734,338091,1.42203,1.28298,8784,2358,0,4304.38
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,drift_frac,1e-05,373411,336483,1.41701,1.27688,8784,1840,0,3358.83
+cheyenne_wy,1841,B,potable,potable,10,cap,2024,drift_frac,5e-05,373411,338138,1.41701,1.28316,8784,1840,0,3358.83
+cheyenne_wy,1841,B,scenario,scenario,3,scenario,2024,coc,3,504104,336897,1.91296,1.27845,8784,1840,0,3358.83
+cheyenne_wy,1841,B,scenario,scenario,6,scenario,2024,coc,6,403284,336897,1.53037,1.27845,8784,1840,0,3358.83
+cheyenne_wy,1841,C,potable,potable,10,cap,2020,default,,8476,7628.4,0.0321645,0.0289481,648,0,0,6.27746e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2021,default,,8497.51,7647.76,0.0323345,0.0291011,638,0,0,5.87101e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2022,default,,10614.5,9553.08,0.0403901,0.0363511,694,0,0,6.36779e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2023,default,,4767.05,4290.35,0.0181395,0.0163255,379,0,0,3.52261e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,default,,7694.22,6924.8,0.0291979,0.0262781,569,0,0,4.20003e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,t_coolant_c,30,14700.3,13230.3,0.0557843,0.0502059,877,0,0,1.35936e-12
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,t_coolant_c,32,7694.22,6924.8,0.0291979,0.0262781,569,0,0,4.20003e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,t_coolant_c,35,2062.44,1856.2,0.0078265,0.00704385,233,0,0,5.87101e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,t_coolant_c,40,12.6043,11.3439,4.78306e-05,4.30476e-05,6,0,0,0
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,t_coolant_c,45,0,0,0,0,0,0,0,0
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,dt_air_k,6,12823.7,11541.3,0.0486631,0.0437968,569,0,0,7.00005e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,dt_air_k,15,5129.48,4616.53,0.0194652,0.0175187,569,0,0,2.80002e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,approach_dry_k,3,2597.74,2337.97,0.00985785,0.00887206,265,0,0,4.56132e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,approach_dry_k,8,16662.4,14996.2,0.0632303,0.0569073,937,0,0,7.1807e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,eps_dec,0.75,7694.22,6924.8,0.0291979,0.0262781,569,0,0,4.20003e-13
+cheyenne_wy,1841,C,potable,potable,10,cap,2024,eps_dec,0.93,7694.22,6924.8,0.0291979,0.0262781,569,0,0,4.20003e-13
+cheyenne_wy,1841,C,scenario,scenario,3,scenario,2024,coc,3,10387.2,6924.8,0.0394171,0.0262781,569,0,0,4.20003e-13
+cheyenne_wy,1841,C,scenario,scenario,6,scenario,2024,coc,6,8309.76,6924.8,0.0315337,0.0262781,569,0,0,4.20003e-13

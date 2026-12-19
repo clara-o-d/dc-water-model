@@ -30,28 +30,43 @@ LABEL = "Nominal estimate from public data (Open-Meteo 2024 hourly)"
 
 
 def build_summary(chunk: int = 500) -> pd.DataFrame:
-    """Per-site 2024 summary: climate at each site's ISA pressure, plus Design A at default inputs.
-    Design A water is stored as consumption (evaporation) per kWh; withdrawal at any COC is
-    consumption * COC / (COC - 1), so the map scenario can change without a rerun."""
+    """Per-site 2024 summary: climate at each site's ISA pressure, plus Designs A, B, C at default inputs.
+    Water is stored per kWh of IT energy as the COC-independent part: evaporation (A, C) or tower evaporation
+    (B, with drift separate). Withdrawal at any COC is evaporation * COC / (COC - 1) for all three designs,
+    so the map scenario can change without a rerun."""
     import weather
-    from assumptions import DESIGN_A_KW
+    from assumptions import DESIGN_A_KW, DESIGN_B_KW, DESIGN_C_KW
 
     g = weather.load_global()
     p_pa = m.pressure_from_elevation_m(g["elevation_m"])
     n = len(p_pa)
-    cols = {k: np.empty(n) for k in ("t_wb_mean_c", "w_mean_kg_kg", "a_consumption_l_kwh", "a_water_hours",
-                                     "a_trim_hours", "a_humid_hours", "a_trim_mwh_e", "a_t_lim_c")}
+    names = ("t_wb_mean_c", "w_mean_kg_kg", "a_t_lim_c",
+             "a_evap_l_kwh", "a_water_hours", "a_trim_hours", "a_humid_hours", "a_trim_mwh_e",
+             "b_evap_l_kwh", "b_drift_l_kwh", "b_chiller_hours", "b_chiller_mwh_e",
+             "c_evap_l_kwh", "c_water_hours", "c_trim_hours", "c_trim_mwh_e")
+    cols = {k: np.empty(n) for k in names}
     for i in range(0, n, chunk):  # ponytail: chunked to bound memory (~1 GB per float64 array at full size)
         s = slice(i, i + chunk)
-        h = m.design_a(g["t_db_c"][s].astype(float), g["rh_pct"][s], g["elevation_m"][s, None], **DESIGN_A_KW)
-        a = m.annual(h, DESIGN_A_KW["q_it_kw"])
-        cols["t_wb_mean_c"][s] = h["t_wb_c"].mean(axis=1)
-        cols["w_mean_kg_kg"][s] = h["w_in"].mean(axis=1)
-        cols["a_consumption_l_kwh"][s] = a["consumption_m3"] * 1e3 / (DESIGN_A_KW["q_it_kw"] * h["evap_kg_s"].shape[1])
-        for k in ("water_hours", "trim_hours", "humid_hours", "trim_mwh_e"):
-            cols[f"a_{k}"][s] = a[k]
-        cols["a_t_lim_c"][s] = h["t_lim_c"][:, 0]
-        print(f"  design A: {min(i + chunk, n)}/{n} sites", flush=True)
+        t, rh, z = g["t_db_c"][s].astype(float), g["rh_pct"][s].astype(float), g["elevation_m"][s, None]
+        for d, f, kw in (("a", m.design_a, DESIGN_A_KW), ("b", m.design_b, DESIGN_B_KW), ("c", m.design_c, DESIGN_C_KW)):
+            h = f(t, rh, z, **kw)
+            a = m.annual(h, kw["q_it_kw"])
+            it_kwh = kw["q_it_kw"] * t.shape[1]
+            cols[f"{d}_evap_l_kwh"][s] = h["evap_kg_s"].sum(axis=1) * 3600.0 / it_kwh
+            if d == "a":
+                cols["t_wb_mean_c"][s] = h["t_wb_c"].mean(axis=1)
+                cols["w_mean_kg_kg"][s] = h["w_in"].mean(axis=1)
+                cols["a_t_lim_c"][s] = h["t_lim_c"][:, 0]
+                for k in ("water_hours", "trim_hours", "humid_hours", "trim_mwh_e"):
+                    cols[f"a_{k}"][s] = a[k]
+            elif d == "b":
+                cols["b_drift_l_kwh"][s] = h["drift_kg_s"].sum(axis=1) * 3600.0 / it_kwh
+                cols["b_chiller_hours"][s] = a["trim_hours"]
+                cols["b_chiller_mwh_e"][s] = a["trim_mwh_e"]
+            else:
+                for k in ("water_hours", "trim_hours", "trim_mwh_e"):
+                    cols[f"c_{k}"][s] = a[k]
+        print(f"  designs A-C: {min(i + chunk, n)}/{n} sites", flush=True)
     df = pd.DataFrame({"lat": g["lat"], "lon": g["lon"], "elevation_m": g["elevation_m"], "p_pa": p_pa,
                        "source_api": g["api"], "t_db_mean_c": g["t_db_c"].mean(axis=1), **cols})
     RESULTS.mkdir(exist_ok=True)
@@ -130,7 +145,8 @@ if __name__ == "__main__":
              RESULTS / "map_mean_wet_bulb_2024.png",
              note="Wet bulb at ISA pressure from grid-cell elevation.")
     coc = 4.0
-    df["a_wue_l_kwh"] = df["a_consumption_l_kwh"] * coc / (coc - 1)
+    for d in "abc":
+        df[f"{d}_wue_l_kwh"] = df[f"{d}_evap_l_kwh"] * coc / (coc - 1)
     design_a_note = ("Design A (outside air + direct evaporative), 30 MW IT, supply 27 °C, server dT 12 K, "
                      f"dew point <= 17 °C (ASHRAE A1), fixed COC = {coc:g} scenario (no global water-quality data).")
     plot_map(df, "a_wue_l_kwh", "Design A WUE (L/kWh, withdrawal)", "YlGnBu",
@@ -139,3 +155,11 @@ if __name__ == "__main__":
              RESULTS / "map_design_a_water_hours_2024.png", note=design_a_note)
     plot_map(df, "a_trim_hours", "Design A mechanical-trim hours per year", "OrRd",
              RESULTS / "map_design_a_trim_hours_2024.png", note=design_a_note)
+    design_b_note = ("Design B (chilled water + open tower + waterside economizer), 30 MW IT, CHW supply 18 °C, "
+                     f"f_latent 0.85, fixed COC = {coc:g} scenario (no global water-quality data).\n"
+                     "Narrow range: with f_latent fixed, climate changes only the chiller's compressor heat "
+                     "(Q_rej = Q_IT (1 + 1/COP)); real towers evaporate less in cold weather.")
+    plot_map(df, "b_wue_l_kwh", "Design B WUE (L/kWh, withdrawal)", "YlGnBu",
+             RESULTS / "map_design_b_wue_2024.png", note=design_b_note)
+    plot_map(df, "b_chiller_hours", "Design B chiller hours per year (no waterside economizer)", "OrRd",
+             RESULTS / "map_design_b_chiller_hours_2024.png", note=design_b_note)
