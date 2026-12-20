@@ -112,6 +112,9 @@ def _dec(t_db_c, t_wb_c, w_in, t_lim_c, eps_dec, w_max, p_pa):
 
 
 CFM_PER_M3_S = 2118.88  # 1 m3/s in ft3/min
+GPM_M3_S = 6.309020e-5   # 1 US gpm in m3/s
+HP_KW = 0.745700         # 1 hp in kW
+RHO_WATER_KG_M3 = 998.0  # liquid water near 20 C
 
 
 def fan_kw(m_da_kg_s, t_sup_c, p_pa, w_per_cfm):
@@ -154,6 +157,7 @@ def design_a(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_sup_c, t_allow_sea_c, de
         "evap_kg_s": evap_kg_s, "bleed_kg_s": bleed_kg_s, "withdrawal_kg_s": evap_kg_s + bleed_kg_s,
         "consumption_kg_s": evap_kg_s, "trim_kw_e": m_da_kg_s * cp * trim_k / 1e3 / cop_trim,
         "fan_kw_e": fan_kw_e * np.ones_like(t_db_c), "econ_on": ~dec_on,
+        "pump_kw_e": np.zeros_like(t_db_c), "hr_fan_kw_e": np.zeros_like(t_db_c),  # DEC pad pump not modeled
         "water_on": evap_kg_s > 1e-9, "trim_on": trim_k > 0.05,
         "humid_on": w_in > w_max,  # outdoor air above the dew-point limit (would need dehumidification)
         "t_lim_c": t_lim_c * np.ones_like(t_db_c), "t_out_c": t_out_c, "t_wb_c": t_wb_c,
@@ -163,6 +167,80 @@ def design_a(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_sup_c, t_allow_sea_c, de
 
 # --- Design B: chilled water + open cooling tower + waterside economizer -----------------------
 
+def enthalpy_j_kg(t_db_c, w):
+    """Moist air enthalpy per kg dry air, ASHRAE 2017 ch. 1 eq. 32 (J/kg)."""
+    return 1006.0 * t_db_c + w * (2501e3 + 1860.0 * t_db_c)
+
+
+def tower_evap_per_heat_kg_j(t_db_c, t_wb_c, p_pa, *, l_over_g, range_k, cp_water_j_kg_k, t_makeup_c, t_min_c,
+                             n_iter=30):
+    """Water evaporated per joule rejected, Leung & Moore heat balance as used by USGS (Diehl et al. 2013,
+    SIR 2013-5188, p. 24 eq. 8): L_mu = Q / [(H_a2 - H_a1)/(w2 - w1) - h_mu], exit air saturated.
+    Per kg dry air the air gains Q/G = (L/G) c_p range (+ the makeup water's enthalpy), so the saturated exit
+    temperature t2 solves  H_sat(t2) - H_a1 - h_mu (w_sat(t2) - w1) = (L/G) c_p range.
+    Winter: wet and dry bulb floored at t_min (USGS p. 25: 35 F, tower fill kept above freezing).
+    Returns kg/J; f_latent equivalent = this x h_fg."""
+    t_db_c = np.maximum(t_db_c, t_min_c)
+    t_wb_c = np.minimum(np.maximum(t_wb_c, t_min_c), t_db_c)
+    w1 = hum_ratio_from_t_wb(t_db_c, t_wb_c, p_pa)
+    h1 = enthalpy_j_kg(t_db_c, w1)
+    h_mu = cp_water_j_kg_k * t_makeup_c
+    q_per_g = l_over_g * cp_water_j_kg_k * range_k
+    lo, hi = np.array(t_wb_c, dtype=float), t_wb_c + 40.0  # saturated exit lies above inlet wet bulb
+    for _ in range(n_iter):  # bisection: residual rises monotonically with t2
+        mid = 0.5 * (lo + hi)
+        w2 = hum_ratio_from_vap_pres(sat_vap_pres_pa(mid), p_pa)
+        too_hot = enthalpy_j_kg(mid, w2) - h1 - h_mu * (w2 - w1) > q_per_g
+        hi, lo = np.where(too_hot, mid, hi), np.where(too_hot, lo, mid)
+    w2 = hum_ratio_from_vap_pres(sat_vap_pres_pa(0.5 * (lo + hi)), p_pa)
+    return np.maximum(w2 - w1, 0.0) / q_per_g
+
+
+def yorkcalc_approach_k(t_wb_c, range_k, lg_ratio, c):
+    """EnergyPlus YorkCalc tower approach (outlet water - inlet wet bulb, K), 27-term polynomial in Twb, Tr, LGratio.
+    Coefficient order: for LG^0, LG^1, LG^2: for Tr^0, Tr^1, Tr^2: for Twb^0, Twb^1, Twb^2. Twb held to the valid range."""
+    t = np.clip(t_wb_c, -34.4, 26.7)
+    out = 0.0
+    for k in range(3):
+        for j in range(3):
+            for i in range(3):
+                out = out + c[9 * k + 3 * j + i] * t**i * range_k**j * lg_ratio**k
+    return out
+
+
+def tower_design_water_ratio(c, t_wb_design_c, range_k, approach_k):
+    """Water flow ratio at full fan that reproduces the design approach (EnergyPlus reference-flow calibration)."""
+    lo, hi = 0.1, 5.0  # approach rises with L/G
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        hi, lo = (mid, lo) if yorkcalc_approach_k(t_wb_design_c, range_k, mid, c) > approach_k else (hi, mid)
+    return 0.5 * (lo + hi)
+
+
+def tower_fan_power_ratio(t_wb_c, range_k, t_target_c, *, c, fr_water, fr_air_min, frac_free_conv, n_iter=30):
+    """EnergyPlus CoolingTower:VariableSpeed control: full fan if it cannot reach the setpoint; fan off if free
+    convection (frac_free_conv of full-fan cooling) suffices; cycle at minimum speed; otherwise find the air flow
+    ratio whose YorkCalc approach meets the setpoint. Fan power ratio = FanPLR x FR_air^3. Returns (fr_air, ratio)."""
+    app = lambda fr: yorkcalc_approach_k(t_wb_c, range_k, fr_water / fr, c)
+    t_max = t_wb_c + app(1.0)
+    full = t_max >= t_target_c
+    t_in = np.where(full, t_max, t_target_c) + range_k
+    t_off = t_in - frac_free_conv * (t_in - t_max)
+    off = ~full & (t_off <= t_target_c)
+    t_min = t_wb_c + app(fr_air_min)
+    cyc = ~full & ~off & (t_min <= t_target_c)
+    plr = np.where(cyc, (t_off - t_target_c) / np.where(cyc, t_off - t_min, 1.0), 0.0)
+    lo, hi = np.full_like(t_max, fr_air_min), np.ones_like(t_max)
+    for _ in range(n_iter):  # approach falls as air flow rises
+        mid = 0.5 * (lo + hi)
+        warm = t_wb_c + app(mid) > t_target_c
+        lo, hi = np.where(warm, mid, lo), np.where(warm, hi, mid)
+    fr_mod = 0.5 * (lo + hi)
+    fr = np.where(full, 1.0, np.where(off, frac_free_conv, np.where(cyc, fr_air_min, fr_mod)))
+    ratio = np.where(full, 1.0, np.where(off, 0.0, np.where(cyc, plr * fr_air_min**3, fr_mod**3)))
+    return fr, ratio
+
+
 def chiller_cop(t_wb_c, *, t_chws_c, approach_tower_k, range_cond_k, eta_carnot, lift_min_k, lift_max_k):
     """COP = eta T_chws / lift, lift = (t_wb + tower approach + condenser range) - t_chws, clamped to the code range.
     eta is calibrated so the code-minimum centrifugal chiller gives its rated COP at AHRI 550/590 conditions."""
@@ -171,27 +249,54 @@ def chiller_cop(t_wb_c, *, t_chws_c, approach_tower_k, range_cond_k, eta_carnot,
 
 
 def design_b(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_chws_c, approach_tower_k, approach_hx_k, range_cond_k,
-             range_tower_k, eta_carnot, lift_min_k, lift_max_k, f_latent, h_fg_j_kg, cp_water_j_kg_k, drift_frac, coc,
-             t_sup_c, dt_server_k, w_per_cfm):
-    """Hourly Design B. Free cooling when t_wb + tower approach + HX approach <= t_chws (all-or-nothing).
+             range_tower_k, eta_carnot, lift_min_k, lift_max_k, h_fg_j_kg, cp_water_j_kg_k, drift_frac, coc,
+             t_sup_c, dt_server_k, w_per_cfm, l_over_g, t_makeup_c, t_tower_min_c, chw_pump_w_gpm, cw_pump_w_gpm,
+             econ_pump_add_w_gpm, dt_chw_k, dt_cw_k, tower_gpm_per_hp, yorkcalc, t_wb_tower_design_c, fr_air_min,
+             frac_free_conv, f_latent=None):
+    """Hourly Design B. Free cooling when t_wb + YorkCalc full-fan approach + HX approach <= t_chws (all-or-nothing).
     Data-hall (CRAH) fans as in Design A (fan_kw, same air flow); their heat goes to the chilled water.
     Heat rejected Q_rej = (Q_IT + P_fan)(1 + 1/COP) when the chiller runs, else Q_IT + P_fan.
-    E = Q_rej f_latent / h_fg; drift = drift_frac x circulating flow (Q_rej / (c_p range));
+    E = Q_rej x tower_evap_per_heat_kg_j (Leung & Moore, wet bulb and elevation dependent), or Q_rej f_latent / h_fg
+    when a fixed f_latent is given (sensitivity / old behavior); drift = drift_frac x circulating flow (Q_rej / (c_p range));
     B = E / (COC - 1) - drift; withdrawal = E + B + drift; consumption = E + drift.
-    ponytail: no partial (integrated) economizer, no pump or tower-fan power; add if B's WUE becomes the headline.
+    Pumps (90.1 Appendix G baseline): chilled water W/gpm x flow at dt_chw, condenser water W/gpm x flow at dt_cw,
+    +econ_pump_add_w_gpm on both in economizer hours; condenser flow constant at the site's peak-hour design flow.
+    Tower fan: design power = code-minimum gpm/hp at design flow, scaled (p_sea/p)^2 at altitude. Chiller hours: full
+    speed (lowest condenser water, as the COP model assumes). Economizer hours: variable speed to hold the tower
+    outlet at t_chws - HX approach (EnergyPlus YorkCalc model, tower_fan_power_ratio).
+    Condenser flow is sized for the peak hour, Q_load (1 + 1/min COP); range then scales with Q_rej. The design tower
+    approach (rating point) calibrates YorkCalc's water flow ratio and sets the chiller lift.
+    ponytail: evaporation per unit heat stays at the design L/G (slower fans would evaporate a bit less).
     """
     p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
-    free = t_wb_c + approach_tower_k + approach_hx_k <= t_chws_c
     cop = chiller_cop(t_wb_c, t_chws_c=t_chws_c, approach_tower_k=approach_tower_k, range_cond_k=range_cond_k,
                       eta_carnot=eta_carnot, lift_min_k=lift_min_k, lift_max_k=lift_max_k)
     fan_kw_e = fan_kw(q_it_kw * 1e3 / (cp_moist_j_kg_k(0.0) * dt_server_k), t_sup_c, p_pa, w_per_cfm)
     q_load_kw = q_it_kw + fan_kw_e
+    q_rej_design_w = q_load_kw * 1e3 * (1.0 + 1.0 / np.min(cop, axis=-1, keepdims=True))
+    fr_w = tower_design_water_ratio(yorkcalc, t_wb_tower_design_c, range_tower_k, approach_tower_k)
+    t_free_c = t_wb_c + yorkcalc_approach_k(t_wb_c, range_tower_k * q_load_kw * 1e3 / q_rej_design_w, fr_w, yorkcalc)
+    free = t_free_c + approach_hx_k <= t_chws_c
     chiller_kw_e = np.where(free, 0.0, q_load_kw / cop)
     q_rej_w = (q_load_kw + chiller_kw_e) * 1e3
-    evap_kg_s = q_rej_w * f_latent / h_fg_j_kg
+    if f_latent is None:
+        evap_kg_s = q_rej_w * tower_evap_per_heat_kg_j(
+            t_db_c, t_wb_c, p_pa, l_over_g=l_over_g, range_k=range_tower_k, cp_water_j_kg_k=cp_water_j_kg_k,
+            t_makeup_c=t_makeup_c, t_min_c=t_tower_min_c)
+    else:
+        evap_kg_s = q_rej_w * f_latent / h_fg_j_kg
     drift_kg_s = drift_frac * q_rej_w / (cp_water_j_kg_k * range_tower_k)
     bleed_kg_s = np.maximum(evap_kg_s / (coc - 1.0) - drift_kg_s, 0.0)
+    gpm_chw = q_load_kw * 1e3 / (RHO_WATER_KG_M3 * cp_water_j_kg_k * dt_chw_k) / GPM_M3_S
+    gpm_cw = q_rej_design_w / (RHO_WATER_KG_M3 * cp_water_j_kg_k * dt_cw_k) / GPM_M3_S
+    add = np.where(free, econ_pump_add_w_gpm, 0.0)
+    pump_kw_e = (gpm_chw * (chw_pump_w_gpm + add) + gpm_cw * (cw_pump_w_gpm + add)) / 1e3
+    _, fan_ratio = tower_fan_power_ratio(t_wb_c, range_tower_k * q_rej_w / q_rej_design_w,
+                                         np.where(free, t_chws_c - approach_hx_k, -np.inf), c=yorkcalc,
+                                         fr_water=fr_w, fr_air_min=fr_air_min, frac_free_conv=frac_free_conv)
+    hr_fan_kw_e = gpm_cw / tower_gpm_per_hp * HP_KW * (P_SEA_LEVEL_PA / p_pa) ** 2 * fan_ratio
     return {"evap_kg_s": evap_kg_s, "drift_kg_s": drift_kg_s, "bleed_kg_s": bleed_kg_s,
+            "pump_kw_e": pump_kw_e, "hr_fan_kw_e": hr_fan_kw_e,
             "withdrawal_kg_s": evap_kg_s + bleed_kg_s + drift_kg_s, "consumption_kg_s": evap_kg_s + drift_kg_s,
             "trim_kw_e": chiller_kw_e, "fan_kw_e": fan_kw_e * np.ones_like(cop), "econ_on": free,
             "water_on": evap_kg_s > 1e-9, "trim_on": ~free,
@@ -200,12 +305,16 @@ def design_b(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_chws_c, approach_tower_k
 
 # --- Design C: closed liquid loop, dry cooler + adiabatic pre-cooling -------------------------
 
-def design_c(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_coolant_c, approach_dry_k, dt_air_k, eps_dec, cop_trim, coc):
+def design_c(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_coolant_c, approach_dry_k, dt_air_k, eps_dec, cop_trim, coc,
+             fw_pump_w_gpm, dt_fw_k, dry_gpm_per_hp, cp_water_j_kg_k):
     """Hourly Design C. Dry only when t_db + approach <= t_coolant. Otherwise pre-cool the dry-cooler inlet air with
     adiabatic pads (DEC, as in A, no dew-point limit: this air never reaches the servers) down to t_coolant - approach.
     Air flow m_da = Q_IT / (c_p dT_air). Any shortfall -> mechanical trim at cop_trim (counted as trim hours).
-    ponytail: 100% of IT heat to liquid (no residual air-cooled load, so no data-hall fans); dry-cooler fan power not
-    modeled (same (p_sea/p)^2 law at fixed mass flow); trim reuses the CRAC COP as a stand-in.
+    Facility-water pump: W/gpm x flow at dt_fw. Dry-cooler fans: design power = code-minimum gpm/hp, scaled
+    (p_sea/p)^2 at altitude. Single-speed fan cycling (EnergyPlus FluidCooler): with fixed flows and UA the crossflow
+    effectiveness is constant, so full-fan capacity = Q_IT (t_w,in - t_db)/(dt_fw + approach) and the run fraction is
+    Q_IT / capacity (1 whenever adiabatic assist is on).
+    ponytail: 100% of IT heat to liquid (no residual air-cooled load, so no data-hall fans); trim reuses the CRAC COP.
     """
     p_pa, t_db_c, w_in, t_wb_c = _air_state(t_db_c, rh_pct, elevation_m)
     t_air_req_c = t_coolant_c - approach_dry_k
@@ -214,9 +323,17 @@ def design_c(t_db_c, rh_pct, elevation_m, *, q_it_kw, t_coolant_c, approach_dry_
     wet_on, w_out, t_out_c, trim_k = _dec(t_db_c, t_wb_c, w_in, t_air_req_c, eps_dec, np.inf, p_pa)
     evap_kg_s = m_da_kg_s * (w_out - w_in)
     bleed_kg_s = evap_kg_s / (coc - 1.0)
+    gpm_fw = q_it_kw * 1e3 / (RHO_WATER_KG_M3 * cp_water_j_kg_k * dt_fw_k) / GPM_M3_S
+    ones = np.ones_like(t_out_c)
+    eps_req = max(dt_air_k, dt_fw_k) / (dt_fw_k + approach_dry_k)  # the fluid with the larger dT has C_min
+    assert eps_req < 1.0, "dry cooler: air cannot leave hotter than the water enters (dT_air < range + approach)"
+    run_frac = np.where(wet_on, 1.0,
+                        np.clip((dt_fw_k + approach_dry_k) / np.maximum(t_coolant_c + dt_fw_k - t_db_c, 1e-9), 0, 1))
     return {"evap_kg_s": evap_kg_s, "bleed_kg_s": bleed_kg_s, "withdrawal_kg_s": evap_kg_s + bleed_kg_s,
             "consumption_kg_s": evap_kg_s, "trim_kw_e": m_da_kg_s * cp * trim_k / 1e3 / cop_trim,
             "fan_kw_e": np.zeros_like(t_out_c), "econ_on": ~wet_on,
+            "pump_kw_e": gpm_fw * fw_pump_w_gpm / 1e3 * ones,
+            "hr_fan_kw_e": gpm_fw / dry_gpm_per_hp * HP_KW * (P_SEA_LEVEL_PA / p_pa) ** 2 * run_frac,
             "water_on": evap_kg_s > 1e-9, "trim_on": trim_k > 0.05, "humid_on": np.zeros_like(wet_on),
             "t_wb_c": t_wb_c, "t_out_c": t_out_c, "m_da_kg_s": m_da_kg_s}
 
@@ -231,18 +348,98 @@ def coc_from_quality(supply, limits, cap):
     return (cap, "cap") if ratios[k_min] >= cap else (ratios[k_min], k_min)
 
 
+def coc_treated(supply, limits, cap, *, soften, acid, soft_residual, alk_target, so4_per_alk, silica_limit):
+    """COC with treated makeup. Softening: Ca hardness -> soft_residual (mg/L as CaCO3); nothing else changes.
+    Sulfuric acid: holds circulating alkalinity at alk_target, so alkalinity stops limiting, but every mg/L of
+    alkalinity neutralized adds so4_per_alk mg/L sulfate. Circulating sulfate at COC n:
+      n SO4 + so4_per_alk max(n Alk - alk_target, 0) <= limit  ->  n <= min(L/SO4, (L + k At)/(SO4 + k Alk)).
+    Silica limit may be changed (stays 150 below pH 7.5). Returns (coc, limiting constituent)."""
+    q = dict(supply)
+    lim = {**limits, "silica_mg_l": silica_limit}
+    if soften and "ca_hardness_mg_l_caco3" in q:
+        q["ca_hardness_mg_l_caco3"] = soft_residual
+    ratios = {k: lim[k] / v for k, v in q.items() if k in lim and v and v > 0}
+    if acid and "alkalinity_mg_l_caco3" in q:
+        alk = q["alkalinity_mg_l_caco3"]
+        ratios.pop("alkalinity_mg_l_caco3", None)
+        if "sulfate_mg_l" in q:
+            l_so4, so4 = lim["sulfate_mg_l"], q["sulfate_mg_l"]
+            ratios["sulfate_mg_l"] = min(l_so4 / so4, (l_so4 + so4_per_alk * alk_target) / (so4 + so4_per_alk * alk))
+    k_min = min(ratios, key=ratios.get)
+    return (cap, "cap") if ratios[k_min] >= cap else (ratios[k_min], k_min)
+
+
+def coc_scale_untreated(supply, k_caco3, k_caso4):
+    """UFM 3-230-13 untreated scale limits (Eqs. 5-5, 5-7): COC = sqrt(K / (makeup_1 makeup_2)).
+    supply needs ca_hardness_mg_l_caco3 plus alkalinity_mg_l_caco3 and/or sulfate_mg_l. Returns {name: coc}."""
+    ca = supply["ca_hardness_mg_l_caco3"]
+    out = {}
+    if "alkalinity_mg_l_caco3" in supply:
+        out["calcite_ufm"] = (k_caco3 / (supply["alkalinity_mg_l_caco3"] * ca)) ** 0.5
+    if "sulfate_mg_l" in supply:
+        out["caso4_ufm"] = (k_caso4 / (supply["sulfate_mg_l"] * ca)) ** 0.5
+    return out
+
+
+def run_treatment(out_csv="results/coc_treatment.csv"):
+    """COC and Design B withdrawal per site and supply for untreated, softened, acid-fed and both (2024 defaults).
+    Tower evaporation does not depend on COC, so withdrawal = E COC/(COC - 1) with E from summary.csv."""
+    import pandas as pd
+
+    import assumptions as a
+
+    limits = {k: v["value"] for k, v in a.COC_LIMITS.items()}
+    tkw = dict(soft_residual=a.SOFT_RESIDUAL_MG_L_CACO3["value"], alk_target=a.ACID_ALK_TARGET_MG_L["value"],
+               so4_per_alk=a.SO4_PER_ALK["value"], silica_limit=a.SILICA_TREATED_MG_L["value"])
+    summ = pd.read_csv("results/summary.csv")
+    rows = []
+    for site, supplies in a.WATER_QUALITY.items():
+        for sup, d in supplies.items():
+            q = {k: v["value"] for k, v in d["quality"].items()}
+            if "ca_hardness_mg_l_caco3" not in q and "calcium_mg_l" in q:
+                q["ca_hardness_mg_l_caco3"] = q["calcium_mg_l"] * a.CA_TO_CACO3
+            r = summ[(summ.site == site) & (summ.supply == sup)].set_index("design")
+            for name, soften, acid in (("no_inhibitor", False, False), ("none", False, False),
+                                       ("soften", True, False), ("acid", False, True), ("soften+acid", True, True)):
+                coc, limit = coc_treated(q, limits, a.COC_CAP["value"], soften=soften, acid=acid, **tkw)
+                if name == "no_inhibitor":  # GSA limits plus UFM untreated calcite and CaSO4 limits
+                    ufm = coc_scale_untreated(q, a.UFM_CACO3_K["value"], a.UFM_CASO4_K["value"])
+                    k = min(ufm, key=ufm.get)
+                    if ufm[k] < coc:
+                        coc, limit = ufm[k], k
+                row = {"site": site, "supply": sup, "treatment": name, "coc": coc, "coc_limit": limit}
+                for des in "ABC":
+                    evap_m3 = r.loc[des, "withdrawal_m3"] * (r.loc[des, "coc"] - 1) / r.loc[des, "coc"]
+                    row[f"{des.lower()}_withdrawal_m3"] = evap_m3 * coc / (coc - 1)
+                    row[f"{des.lower()}_wue_l_kwh"] = row[f"{des.lower()}_withdrawal_m3"] * 1e3 / (
+                        a.Q_IT_KW["value"] * 8784)
+                rows.append(row)
+    out = pd.DataFrame(rows)
+    out.insert(0, "label", "nominal estimate from public data")
+    out.to_csv(out_csv, index=False, float_format="%.6g")
+    print(f"Wrote {out_csv}")
+    return out
+
+
 def annual(h, q_it_kw, axis=-1):
     """Annual totals from hourly design output (1 h steps; 1 kg water = 1 L)."""
+    import assumptions as a
+
     n_h = h["evap_kg_s"].shape[axis]
     it_kwh = q_it_kw * n_h
     withdrawal_l = h["withdrawal_kg_s"].sum(axis) * 3600.0
+    mech_kwh = sum(h[k].sum(axis) for k in ("fan_kw_e", "trim_kw_e", "pump_kw_e", "hr_fan_kw_e"))
     return {"withdrawal_m3": withdrawal_l / 1e3, "consumption_m3": h["consumption_kg_s"].sum(axis) * 3.6,
             "wue_l_kwh": withdrawal_l / it_kwh, "water_hours": h["water_on"].sum(axis),
             "trim_hours": h["trim_on"].sum(axis), "humid_hours": h["humid_on"].sum(axis),
             "trim_mwh_e": h["trim_kw_e"].sum(axis) / 1e3, "fan_mwh_e": h["fan_kw_e"].sum(axis) / 1e3,
             "econ_hours": h["econ_on"].sum(axis),
-            # mechanical PUE: fans + compressors only (no electrical losses, pumps or lighting)
-            "pue_mech": 1.0 + (h["fan_kw_e"].sum(axis) + h["trim_kw_e"].sum(axis)) / it_kwh}
+            "pump_mwh_e": h["pump_kw_e"].sum(axis) / 1e3, "hr_fan_mwh_e": h["hr_fan_kw_e"].sum(axis) / 1e3,
+            # mechanical PUE: data-hall fans, compressors, pumps, heat-rejection fans
+            "pue_mech": 1.0 + mech_kwh / it_kwh,
+            # full PUE: + UPS and distribution losses on the IT path, lighting, one transformer for everything
+            "pue_full": (it_kwh / ((1.0 - a.DIST_LOSS_FRAC["value"]) * a.UPS_EFF["value"]) + mech_kwh
+                         + it_kwh * a.LIGHT_W_M2["value"] / a.IT_DENSITY_W_M2["value"]) / a.XFMR_EFF["value"] / it_kwh}
 
 
 def site_supplies():
@@ -363,10 +560,12 @@ def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summar
     sweeps = {
         "A": {"t_sup_c": np.arange(a.T_SUP_C["range"][0], a.T_SUP_C["range"][1] + 0.5, 1.0),
               "dp_max_c": [15.0, 17.0, 21.0, 24.0, np.inf],  # 15 recommended, 17 A1, 21 A2, 24 A3/A4, inf = none
-              "eps_dec": list(a.EPS_DEC["range"]), "dt_server_k": list(a.DT_SERVER_K["range"])},
-        "B": {"t_chws_c": list(a.T_CHWS_C["range"]), "f_latent": list(a.F_LATENT["range"]),
+              "eps_dec": list(a.EPS_DEC["range"]), "dt_server_k": list(a.DT_SERVER_K["range"]),
+              "w_per_cfm": list(a.FAN_W_PER_CFM["range"])},
+        "B": {"t_chws_c": list(a.T_CHWS_C["range"]), "l_over_g": list(a.L_OVER_G["range"]),
+              "f_latent": [a.F_LATENT["value"]],
               "approach_tower_k": list(a.APPROACH_TOWER_K["range"]), "approach_hx_k": list(a.APPROACH_HX_K["range"]),
-              "drift_frac": list(a.DRIFT_FRAC["range"])},
+              "drift_frac": list(a.DRIFT_FRAC["range"]), "w_per_cfm": list(a.FAN_W_PER_CFM["range"])},
         "C": {"t_coolant_c": [30.0, 32.0, 35.0, 40.0, 45.0], "dt_air_k": list(a.DT_AIR_DRY_K["range"]),
               "approach_dry_k": list(a.APPROACH_DRY_K["range"]), "eps_dec": list(a.EPS_DEC["range"])},
     }
@@ -397,7 +596,9 @@ def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summar
                                  "consumption_l_kwh": (evap_m3 + extra_m3) * 1e3 / it_kwh,
                                  "water_hours": int(ann["water_hours"]), "trim_hours": int(ann["trim_hours"]),
                                  "humid_hours": int(ann["humid_hours"]), "trim_mwh_e": ann["trim_mwh_e"],
-                                 "fan_mwh_e": ann["fan_mwh_e"], "pue_mech": ann["pue_mech"],
+                                 "fan_mwh_e": ann["fan_mwh_e"], "pump_mwh_e": ann["pump_mwh_e"],
+                                 "hr_fan_mwh_e": ann["hr_fan_mwh_e"], "pue_mech": ann["pue_mech"],
+                                 "pue_full": ann["pue_full"],
                                  "fan_penalty_pct": fan_penalty_pct(z_m) if d != "C" else np.nan})
     out = pd.DataFrame(rows)
     out.to_csv(detail_csv, index=False, float_format="%.6g")
@@ -415,3 +616,4 @@ if __name__ == "__main__":
     run_sites()
     run_elevation()
     run_vwba()
+    run_treatment()

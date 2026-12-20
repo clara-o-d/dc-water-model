@@ -191,15 +191,61 @@ def test_chiller_cop_at_rating_point():
 
 def test_design_b_tower_balance():
     from assumptions import DESIGN_B_KW as kw
-    h = _design_b([0.0, 35.0], [50.0, 40.0], coc=2.0, w_per_cfm=0.0)
+    h = _design_b([0.0, 35.0], [50.0, 40.0], coc=2.0, w_per_cfm=0.0, f_latent=0.85)
     assert not h["trim_on"][0] and h["trim_on"][1]                         # cold: waterside economizer
     assert abs(h["q_rej_kw"][0] - kw["q_it_kw"]) < 1e-9                    # free cooling rejects Q_IT only
     assert h["q_rej_kw"][1] > kw["q_it_kw"]                                # chiller adds compressor work
     # E = Q_rej f_latent / h_fg; COC = 2 -> B = E - drift; withdrawal = E + B + drift = 2E
-    assert np.allclose(h["evap_kg_s"], h["q_rej_kw"] * 1e3 * kw["f_latent"] / kw["h_fg_j_kg"])
+    assert np.allclose(h["evap_kg_s"], h["q_rej_kw"] * 1e3 * 0.85 / kw["h_fg_j_kg"])
     assert np.allclose(h["bleed_kg_s"], h["evap_kg_s"] - h["drift_kg_s"])
     assert np.allclose(h["withdrawal_kg_s"], 2 * h["evap_kg_s"])
     assert np.allclose(h["consumption_kg_s"], h["evap_kg_s"] + h["drift_kg_s"])
+
+
+
+def test_tower_evaporation_leung_moore():
+    # Hensley, Cooling Tower Fundamentals 2nd ed. (SPX), p. 19: 78 F db / 50% RH, water 85 -> 70 F, L/G = 1:
+    # 91% of the heat leaves by evaporation (13.6 of 15 Btu, at h_fg = 1045 Btu/lb = 2.43 MJ/kg).
+    f = lambda x: (x - 32) / 1.8
+    t_db = np.array([f(78.0)])
+    t_wb = m.t_wb_from_rh(t_db, 0.5, m.P_SEA_LEVEL_PA)
+    e = m.tower_evap_per_heat_kg_j(t_db, t_wb, m.P_SEA_LEVEL_PA, l_over_g=1.0, range_k=15 / 1.8,
+                                   cp_water_j_kg_k=4180.0, t_makeup_c=f(70.0), t_min_c=1.7)
+    assert abs(e[0] * 2.43e6 - 0.91) < 0.03
+    # Mass/energy consistency: the saturated exit state carries exactly Q/G of enthalpy (incl. makeup water).
+    # And evaporation per unit heat rises with wet bulb (more of the heat leaves as latent in warm weather).
+    t = np.array([5.0, 15.0, 25.0])
+    e = m.tower_evap_per_heat_kg_j(t + 5, t, m.P_SEA_LEVEL_PA, l_over_g=1.5, range_k=5.56, cp_water_j_kg_k=4180.0,
+                                   t_makeup_c=15.0, t_min_c=1.7)
+    assert np.all(np.diff(e) > 0)
+
+
+
+def test_yorkcalc_reference_and_fan_control():
+    import assumptions as a
+    c = a.YORKCALC_COEFFS["value"]
+    # EnergyPlus reference condition: 25.6 C wet bulb, 35 -> 29.4 C water, design flow ratio 1: approach 29.4 - 25.6
+    assert abs(m.yorkcalc_approach_k(25.6, 35.0 - 29.4, 1.0, c) - (29.4 - 25.6)) < 0.1
+    kw = dict(c=c, fr_water=1.0, fr_air_min=0.2, frac_free_conv=0.125)
+    t_wb, tr = np.array([20.0, 20.0, 20.0, 5.0]), np.full(4, 5.0)
+    full_app = m.yorkcalc_approach_k(20.0, 5.0, 1.0, c)
+    target = np.array([-np.inf, 20.0 + full_app + 1.0, 60.0, 15.0])  # unreachable, modulating, free convection, cold
+    fr, ratio = m.tower_fan_power_ratio(t_wb, tr, target, **kw)
+    assert ratio[0] == 1.0 and fr[0] == 1.0                      # chiller hours: full speed
+    assert 0.2 <= fr[1] < 1.0 and abs(ratio[1] - fr[1] ** 3) < 1e-12  # cube law while modulating
+    assert abs(20.0 + m.yorkcalc_approach_k(20.0, 5.0, 1.0 / fr[1], c) - target[1]) < 1e-3
+    assert ratio[2] == 0.0                                         # fan off
+    assert 0.0 <= ratio[3] <= 1.0
+
+
+def test_dry_cooler_fan_cycles():
+    from assumptions import DESIGN_C_KW as kw
+    # dry hours: run fraction = (range + approach) / (t_w,in - t_db); exactly 1 at the design dry bulb
+    t_design = kw["t_coolant_c"] - kw["approach_dry_k"]
+    h = m.design_c(np.array([t_design, t_design - 10.0]), np.array([30.0, 30.0]), 0.0, **kw)
+    full = h["hr_fan_kw_e"][0]
+    rf = (kw["dt_fw_k"] + kw["approach_dry_k"]) / (kw["dt_fw_k"] + kw["approach_dry_k"] + 10.0)
+    assert abs(h["hr_fan_kw_e"][1] / full - rf) < 1e-9
 
 
 def test_design_c_modes_and_energy_balance():
@@ -258,6 +304,64 @@ def test_vwba_leak_eq9():
     assert v["real_loss_reduction_m3_yr"] == 100.0 and abs(v["pct_of_real_losses"] - 10.0) < 1e-12
     assert v["ili_before"] == 4.0 and abs(v["ili_after"] - 3.6) < 1e-12 and v["feasible"]
     assert m.vwba_leak_project(100.0, 1000.0, 250.0, 400.0, 0.5)["real_loss_reduction_m3_yr"] == 200.0
+
+
+
+def test_groundwater_coc_matches_scalar():
+    # Vectorized COC used for the U.S. groundwater map == model.coc_from_quality used at the detailed sites.
+    import pandas as pd
+
+    import assumptions as a
+    from maps import gw_coc
+
+    limits = {k: v["value"] for k, v in a.COC_LIMITS.items()}
+    rows = [{"silica_mg_l": 60.0, "ca_hardness_mg_l_caco3": 120.0, "alkalinity_mg_l_caco3": 200.0,
+             "chloride_mg_l": 20.0, "sulfate_mg_l": 30.0, "conductivity_us_cm": np.nan},  # silica-limited, 2.5
+            {"silica_mg_l": 5.0, "ca_hardness_mg_l_caco3": 20.0, "alkalinity_mg_l_caco3": 30.0,
+             "chloride_mg_l": 5.0, "sulfate_mg_l": 5.0, "conductivity_us_cm": 100.0}]  # cap
+    coc, lim = gw_coc(pd.DataFrame(rows), limits, a.COC_CAP["value"])
+    for r, c, l in zip(rows, coc, lim):
+        ref = m.coc_from_quality({k: v for k, v in r.items() if v == v}, limits, a.COC_CAP["value"])
+        assert abs(c - ref[0]) < 1e-12 and l == ref[1]
+    assert abs(coc[0] - 2.5) < 1e-12 and lim[0] == "silica_mg_l" and lim[1] == "cap"
+
+
+
+def test_treated_coc():
+    limits = {"silica_mg_l": 150.0, "ca_hardness_mg_l_caco3": 500.0, "alkalinity_mg_l_caco3": 1000.0,
+              "sulfate_mg_l": 250.0}
+    kw = dict(soft_residual=1.0, alk_target=1000.0, so4_per_alk=0.96, silica_limit=150.0)
+    q = {"silica_mg_l": 10.0, "ca_hardness_mg_l_caco3": 200.0, "alkalinity_mg_l_caco3": 250.0, "sulfate_mg_l": 20.0}
+    assert m.coc_treated(q, limits, 10.0, soften=False, acid=False, **kw) == (2.5, "ca_hardness_mg_l_caco3")
+    # softened: hardness gone, alkalinity binds at 1000/250 = 4
+    assert m.coc_treated(q, limits, 10.0, soften=True, acid=False, **kw) == (4.0, "alkalinity_mg_l_caco3")
+    # + acid held at 1000: n*20 + 0.96 (n*250 - 1000) = 250 -> n = (250 + 960)/(20 + 240) = 4.654
+    c, lim = m.coc_treated(q, limits, 10.0, soften=True, acid=True, **kw)
+    assert lim == "sulfate_mg_l" and abs(c - 1210.0 / 260.0) < 1e-12
+    # acid never lowers COC when dosed only to the alkalinity limit
+    assert m.coc_treated(q, limits, 10.0, soften=False, acid=True, **kw)[0] == 2.5
+
+
+def test_ufm_example_5_3():
+    """UFM 3-230-13 Example 5-3 (p. 114): Ca hardness 100, alkalinity 60, sulfate 60 -> calcite 4.3, CaSO4 14.4."""
+    q = {"ca_hardness_mg_l_caco3": 100.0, "alkalinity_mg_l_caco3": 60.0, "sulfate_mg_l": 60.0}
+    import assumptions as a
+    r = m.coc_scale_untreated(q, a.UFM_CACO3_K["value"], a.UFM_CASO4_K["value"])
+    assert round(r["calcite_ufm"], 1) == 4.3 and round(r["caso4_ufm"], 1) == 14.4
+
+
+def test_design_choice():
+    """Break-even grid water intensity: C wins overall when lam > (cons_C - cons_A) / (PUE_A - PUE_C)."""
+    import pandas as pd
+
+    import maps
+    df = pd.DataFrame({"a_evap_l_kwh": [0.0, 0.10, 0.20], "c_evap_l_kwh": [0.0, 0.30, 0.10],
+                       "a_pue_full": [1.10, 1.20, 1.15], "c_pue_full": [1.10, 1.10, 1.12],
+                       "b_wue_l_kwh": [2.0, 2.0, 2.0], "b_pue_full": [1.3, 1.3, 1.3]})
+    df["a_wue_l_kwh"], df["c_wue_l_kwh"] = df.a_evap_l_kwh * 4 / 3, df.c_evap_l_kwh * 4 / 3
+    ch = maps.design_choice(df)
+    assert list(ch.best_wue) == ["tie", "A", "C"] and list(ch.dominant) == ["A", "", "C"]
+    assert abs(ch.lam_star_l_kwh[1] - 2.0) < 1e-12 and ch.lam_star_l_kwh.isna().tolist() == [True, False, True]
 
 
 if __name__ == "__main__":

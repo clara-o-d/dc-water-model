@@ -1,4 +1,4 @@
 label,site,design,supply,replenish_m3,vwb_m3_yr,real_loss_reduction_m3_yr,pct_of_real_losses,pct_of_recoverable,pct_of_technical_max,ili_before,ili_after,feasible
 nominal estimate from public data,austin_tx,A,potable,6436.8,6436.8,6436.8,0.0239688,0.0383695,0.0315135,4.17689,4.17589,True
-nominal estimate from public data,austin_tx,B,potable,483280,483280,483280,1.79959,2.88081,2.36606,4.17689,4.10172,True
+nominal estimate from public data,austin_tx,B,potable,473163,473163,473163,1.76192,2.82051,2.31653,4.17689,4.1033,True
 nominal estimate from public data,austin_tx,C,potable,55731.2,55731.2,55731.2,0.207527,0.332212,0.272851,4.17689,4.16822,True

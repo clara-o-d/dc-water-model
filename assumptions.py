@@ -99,13 +99,30 @@ T_CHWS_C = {"value": 18.0, "range": (10.0, 21.0),
 APPROACH_TOWER_K = {"value": 10.0 / 1.8, "range": (3.0, 7.0),
                     "source": WSEC_2021 + ", Table C403.3.2(7) p. CE-65 (PDF p. 71): open tower rating 95 F in / "
                               "85 F out / 75 F wet bulb (CTI STD-201) -> 10 F approach; range ASSUMPTION. "
-                              "Held constant with wet bulb (real approach grows as wet bulb falls)"}
+                              "Sets chiller lift and calibrates YorkCalc; the free-cooling test uses YorkCalc's approach"}
 RANGE_TOWER_K = {"value": 10.0 / 1.8, "range": None,
                  "source": WSEC_2021 + ", Table C403.3.2(7): 95 -> 85 F tower rating range"}
 APPROACH_HX_K = {"value": 1.5, "range": (1.0, 3.0),
                  "source": "ASSUMPTION: plate heat exchanger approach for the waterside economizer"}
+_USGS_TOWER = ("Diehl, T.H., Harris, M.A., Murphy, J.C., Hutson, S.S., and Ladd, D.E., 2013, Methods for estimating "
+               "water consumption for thermoelectric power plants in the United States, USGS SIR 2013-5188, "
+               "https://pubs.usgs.gov/sir/2013/5188/pdf/sir2013-5188.pdf")
+# Tower evaporation: Leung & Moore saturated-exhaust heat balance (USGS p. 24 eq. 8), see model.tower_evap_per_heat_kg_j.
+# Check: Hensley (ed.), Cooling Tower Fundamentals 2nd ed., SPX, p. 19: 78 F / 50% RH air, 85 -> 70 F water, L/G 1:
+# "13.6 ... of the 15 Btu removed from the water (91% of the total) happened by virtue of evaporation" (test_model).
+L_OVER_G = {"value": 1.5, "range": (1.0, 2.0),
+            "source": _USGS_TOWER + ", p. 24: tower suite modeled with 'an L/G of 1 to 2'; ASSUMPTION: midpoint"}
+T_MAKEUP_C = {"value": 15.0, "range": (5.0, 25.0),
+              "source": "ASSUMPTION: makeup water temperature; " + _USGS_TOWER + ", p. 24: results 'not [sensitive] "
+                        "to the temperature of water added to the tower to replace evaporated water (makeup water)'"}
+T_TOWER_MIN_C = {"value": (35.0 - 32) / 1.8, "range": None,
+                 "source": _USGS_TOWER + ", p. 25: winter operation simulated by limiting 'both wet bulb and dry "
+                           "bulb temperatures to a minimum of 35 F (1.7 C)'"}
 F_LATENT = {"value": 0.85, "range": (0.7, 1.0),
-            "source": "ASSUMPTION (project brief): fraction of tower heat rejected by evaporation"}
+            "source": "ASSUMPTION (project brief), superseded: fixed fraction of tower heat rejected by evaporation. "
+                      "Kept only as a comparison case; Design B now uses L_OVER_G with the Leung & Moore balance. "
+                      "Alternative published fit (upper bound in USGS): Rutberg et al. 2011, " + _USGS_TOWER +
+                      ", p. 25 eq. 9, ER = 1 - (-0.000279 T^3 + 0.00109 T^2 - 0.345 T + 26.7)/100, T = monthly dry bulb C"}
 DRIFT_FRAC = {"value": 0.002e-2, "range": (0.001e-2, 0.005e-2),
               "source": "ASSUMPTION (project brief range 0.001-0.005% of circulating flow, modern eliminators). "
                         "EPA AP-42 Sec. 13.4 (1/95) Table 13.4-1 p. 13.4-4 gives 0.020% for induced draft from "
@@ -121,15 +138,17 @@ T_COOLANT_C = {"value": 32.0, "range": (30.0, 45.0),
 APPROACH_DRY_K = {"value": 10.0 / 1.8, "range": (3.0, 8.0),
                   "source": WSEC_2021 + ", Table C403.3.2(7): dry cooler rating 105 F leaving water at 95 F "
                             "entering dry bulb (CTI ATC-106) -> 10 F approach; range ASSUMPTION"}
-DT_AIR_DRY_K = {"value": 10.0, "range": (6.0, 15.0),
+DT_AIR_DRY_K = {"value": 10.0, "range": (6.0, 10.0),
                 "source": "ASSUMPTION: dry cooler air-side temperature rise; sets air flow, so adiabatic water "
-                          "scales as 1/dT"}
+                          "scales as 1/dT. Upper end must stay below approach + water range (5.6 + 5.6 = 11.1 K): "
+                          "air cannot leave hotter than the water enters (crossflow eps <= 1)"}
 
 _ETA_CARNOT = COP_RATED["value"] * (T_COND_LVG_RATED_C["value"] - T_CHWS_RATED_C["value"]) / (T_CHWS_RATED_C["value"] + 273.15)
 DESIGN_B_KW = {"q_it_kw": Q_IT_KW["value"], "t_chws_c": T_CHWS_C["value"], "approach_tower_k": APPROACH_TOWER_K["value"],
                "approach_hx_k": APPROACH_HX_K["value"], "range_cond_k": RANGE_COND_K["value"],
                "range_tower_k": RANGE_TOWER_K["value"], "eta_carnot": _ETA_CARNOT, "lift_min_k": LIFT_MIN_K["value"],
-               "lift_max_k": LIFT_MAX_K["value"], "f_latent": F_LATENT["value"], "h_fg_j_kg": H_FG_J_KG["value"],
+               "lift_max_k": LIFT_MAX_K["value"], "h_fg_j_kg": H_FG_J_KG["value"],
+               "l_over_g": L_OVER_G["value"], "t_makeup_c": T_MAKEUP_C["value"], "t_tower_min_c": T_TOWER_MIN_C["value"],
                "cp_water_j_kg_k": CP_WATER_J_KG_K["value"], "drift_frac": DRIFT_FRAC["value"],
                "coc": COC_SCENARIO["value"], "t_sup_c": T_SUP_C["value"], "dt_server_k": DT_SERVER_K["value"],
                "w_per_cfm": FAN_W_PER_CFM["value"]}
@@ -322,3 +341,163 @@ AUSTIN_RECOVERABLE_M3 = {"value": 4_431.7e6 * GAL_M3, "range": None,
 VWBA_SHARE = {"value": 1.0, "range": (0.5, 1.0),
               "source": "ASSUMPTION: AWS funds the whole increment and claims all of its benefit (VWBA 2019 p. 21 "
                         "allocates benefits among co-funders by cost share)"}
+
+# --- WUE benchmarks (sanity range only; not model inputs) --------------------------------------
+_AWS_CLOUD = "Amazon Sustainability, AWS Cloud page, https://sustainability.aboutamazon.com/products-services/aws-cloud"
+WUE_AWS_FLEET_L_KWH = {"value": 0.12, "range": None,
+                       "source": _AWS_CLOUD + ": 'global data center WUE of 0.12 liters of water withdrawn per "
+                                 "kilowatt-hour of IT Load (L/kWh) in 2025' (withdrawal-based, fleet average)"}
+WUE_INDUSTRY_L_KWH = {"value": 0.84, "range": None,
+                      "source": _AWS_CLOUD + ", footnote: 'Industry average Withdrawal WUE of 0.84 L/kWh is calculated "
+                                "based on Consumption WUE of 0.56 L/kWh' (de Vries-Gao 2025) 'and considering cycles of "
+                                "concentration of 3' (DOE FEMP BMP #10). Amazon's derived benchmark, not a census"}
+WUE_LBNL_US_SITE_L_KWH = {"value": 0.36, "range": (0.36, 0.48),
+                          "source": "Shehabi et al. (2024), 2024 United States Data Center Energy Usage Report, LBNL, "
+                                    "p. 48, Fig. 4.7: 'average WUE, which stays just over 0.36 L/kWh through 2023' "
+                                    "(0.45-0.48 after 2023). Site WUE is consumption-based (p. 39)"}
+
+# --- Reported AWS cooling practice (context for Design A; not model inputs) -----------------------
+_AMZ_COOL = ("Amazon Staff (Dec 4, 2026), How Amazon cools data centers without water 90% of the year, "
+             "https://www.aboutamazon.com/news/sustainability/how-amazon-cools-data-centers-less-water")
+_AMZ_WUE = ("A. Davies (Jun 11, 2026), How Amazon is making its data centers more water-efficient, "
+            "https://www.aboutamazon.com/news/sustainability/amazon-data-center-water-usage")
+AWS_FREE_AIR_FRAC = {"value": 0.90, "range": None,
+                     "source": _AMZ_COOL + ": outside air cools 'most Amazon data centers about 90% of the year, "
+                               "with no water at all'; switches 'to direct evaporative cooling' when air is too warm. "
+                               "Also " + _AMZ_WUE + ": water used 'only when ambient temperatures exceed roughly 85 F'"}
+AWS_DEC_FRAC_NOVA = {"value": {2024: 0.059, 2025: 0.033}, "range": None,
+                     "source": _AMZ_COOL + ": Northern Virginia 'direct evaporative cooling ran about 5.9% of the "
+                               "year in 2024'; 'In 2025, that dropped to 3.3%'"}
+AWS_DEC_FRAC_STAFFORD = {"value": 0.04, "range": None,
+                         "source": "E. Bonds, B. Hatch, F. Steffens, Virginia Mercury (guest column, Jun 19, 2026), "
+                                   "'Four Va. counties will pump almost 20 million gallons of water a day to Amazon', "
+                                   "https://www.yahoo.com/news/us/articles/four-va-counties-pump-almost-092506769.html: "
+                                   "Amazon spokesperson, Stafford County campus, 'Based on 10 years of data, the campus "
+                                   "only needs cooling water about 4% of the year'. Press-reported quote"}
+AWS_PAD_RECIRC_MIN = {"value": 3, "range": None,
+                      "source": _AMZ_COOL + ": 'recirculates the same water over the pads at least three times "
+                                "before replacing it' (i.e. sump COC >= 3)"}
+AWS_CHILLER_EXTRA_ELEC = {"value": (0.25, 0.35), "range": None,
+                          "source": _AMZ_WUE + ": 'chillers typically require 25% to 35% more electricity'"}
+
+# --- Full PUE: pumps, heat-rejection fans, electrical losses, lighting -----------------------------
+# Unit conversions live in model.py. Nameplate hp is treated as electrical input (ASSUMPTION, ignores motor efficiency).
+_PRM = ("PNNL-36136, Goel et al., ANSI/ASHRAE/IES Standard 90.1-2022 Performance Rating Method Reference Manual "
+        "(Dec 2024), https://pnnldoc.pnnl.gov/main/publications/external/technical_reports/PNNL-36136.pdf")
+CHW_PUMP_W_GPM = {"value": 22.0, "range": None,
+                  "source": _PRM + ", PDF p. 333: 'All primary pumps shall be 9 W/gpm and secondary pump shall be "
+                            "13 W/gpm' (9 + 13 = 22, Appendix G baseline)"}
+CW_PUMP_W_GPM = {"value": 19.0, "range": None,
+                 "source": _PRM + ", PDF p. 333: 'the condenser water pump is assumed to be 19 W/gpm'"}
+ECON_PUMP_ADD_W_GPM = {"value": 3.0, "range": None,
+                       "source": _PRM + ", PDF p. 333: for computer rooms with an integrated fluid economizer, chilled "
+                                 "and condenser water pump power 'shall be increased by 3 W/gpm for flow associated "
+                                 "with the fluid economizer'"}
+DT_CHW_K = {"value": (56.0 - 44.0) / 1.8, "range": None,
+            "source": _PRM + ", PDF p. 314: baseline chilled water supply 44 F, return 56 F"}
+DT_CW_K = {"value": 10.0 / 1.8, "range": None,
+           "source": _PRM + ", PDF p. 316: condenser water range 10 F ('2.5 gpm per cooling ton')"}
+TOWER_GPM_PER_HP = {"value": 40.2, "range": (38.2, 40.2),
+                    "source": WSEC_2021 + ", Table C403.3.2(7), PDF p. 71: axial-fan open-circuit tower >= 40.2 gpm/hp "
+                              "at 95/85/75 F; 38.2 = Appendix G baseline (" + _PRM + ", PDF p. 319). Design power only; "
+                              "hourly power follows EnergyPlus variable-speed control (TOWER_FR_AIR_MIN below)"}
+DRY_GPM_PER_HP = {"value": 4.5, "range": (4.5, 9.0),
+                  "source": WSEC_2021 + ", Table C403.3.2(7), PDF p. 71: axial-fan dry cooler >= 4.5 gpm/hp at 115 F "
+                            "entering / 105 F leaving water, 95 F air (CTI ATC-106). Design power only; the "
+                            "fan cycles (single-speed FluidCooler). Upper range 9.0 = 2x code minimum, ASSUMPTION"}
+FW_PUMP_W_GPM = {"value": 19.0, "range": (16.0, 22.0),
+                 "source": "ASSUMPTION: Design C facility-water pump taken as the condenser-water value, " + _PRM +
+                           ", PDF p. 333 (no code value for a cold-plate facility loop)"}
+DT_FW_K = {"value": 10.0 / 1.8, "range": None,
+           "source": "ASSUMPTION: Design C facility-water range = dry cooler rating range (115 -> 105 F), " + WSEC_2021 +
+                     ", Table C403.3.2(7)"}
+_ES_UPS = ("ENERGY STAR Uninterruptible Power Supplies v2.0 specification, Table 2 (PDF p. 9): P > 10,000 W, "
+           "VFI minimum average efficiency = 0.0058 x ln(P) + 0.886, https://www.energystar.gov/sites/default/files/"
+           "asset/document/ENERGY%20STAR%20Uninterruptible%20Power%20Supplies%20Final%20Version%202.0%20Specification.pdf")
+UPS_MODULE_W = {"value": 1.0e6, "range": (0.5e6, 1.5e6), "source": "ASSUMPTION: UPS module rating (sets ENERGY STAR "
+                "VFI minimum efficiency: 0.962-0.968)"}
+UPS_EFF = {"value": 0.0058 * __import__("math").log(1.0e6) + 0.886, "range": (0.90, 0.99),
+           "source": _ES_UPS + " (code minimum, 1 MW module); range = LBNL 2024 U.S. Data Center Energy Usage Report "
+                     "(Shehabi et al.), Table 4.3 p. 43, hyperscale 90-99%. ASSUMPTION: only IT load is on UPS"}
+LEI_MASANET_2022 = ("Lei & Masanet (2022), Climate- and technology-specific PUE and WUE estimations for U.S. data "
+                    "centers, Resour. Conserv. Recycl. 182, 106323, https://doi.org/10.1016/j.resconrec.2022.106323, "
+                    "Appendix B Table B.1 pp. 8-9")
+DIST_LOSS_FRAC = {"value": 0.02, "range": (0.0, 0.04),
+                  "source": "ASSUMPTION: PDU, busway and cable losses on the IT path. " + LEI_MASANET_2022 +
+                            ": 'power loss in power transformation and distribution system' 0-2% large-scale, "
+                            "2-5% midsize (value = top of large-scale range; ranges are their engineering estimates)"}
+XFMR_EFF = {"value": 0.9941, "range": (0.9933, 0.9953),
+            "source": "10 CFR 431.196(c)(2), Table 9: medium-voltage dry-type, 3-phase, 2500 kVA, BIL 46-95 kV: 99.41% "
+                      "at 50% load (range: BIL >= 96 kV 99.33% to liquid-immersed 99.53%, Table 5 to (b)(2)), "
+                      "https://www.law.cornell.edu/cfr/text/10/431.196 . ASSUMPTION: one step-down for all load"}
+LIGHT_W_M2 = {"value": 0.94 * 10.7639, "range": None,
+              "source": WSEC_2021 + ", Table C405.4.2(2), PDF p. 147: 'Computer room, data center 0.94' W/ft2"}
+IT_DENSITY_W_M2 = {"value": 1500.0, "range": (1000.0, 3000.0),
+                   "source": "ASSUMPTION: IT load per m2 of data hall (sets lighting area; lighting is <1% of IT)"}
+
+# --- Treated makeup water --------------------------------------------------------------------------
+_ALB = ("Alberta Infrastructure, Sodium Cation Exchange (Zeolite) Water Softening Process, "
+        "https://www.infrastructure.alberta.ca/content/doctype306/production/techpres01.pdf")
+_UFM = ("UFM 3-230-13, Industrial Water Treatment Operations and Maintenance (DoD, 5 Feb 2026), "
+        "https://legacy.wbdg.org/FFC/DOD/UFC/ufm_3_230_13_2026.pdf")
+SOFT_RESIDUAL_MG_L_CACO3 = {"value": 1.0, "range": (0.0, 3.0),
+                            "source": _ALB + ", p. 5: rinse complete when 'hardness has decreased to less than 1 ppm "
+                                      "as CaCO3'; Table 1 p. 3: softener effluent total hardness 0-3 ppm. Softening "
+                                      "leaves alkalinity, sulfate, chloride and silica unchanged (Table 1); "
+                                      "ASSUMPTION: conductivity unchanged (TDS equal on an equivalents basis, p. 3)"}
+ACID_ALK_TARGET_MG_L = {"value": 1000.0, "range": (100.0, 1000.0),
+                        "source": "ASSUMPTION: minimum acid dose, i.e. just enough to hold circulating alkalinity at the "
+                                  "GSA upper limit (" + GSA_LIMITS + ": T alkalinity 100-1000 ppm). Dosing down to "
+                                  "the 100 ppm lower bound adds sulfate and lowers COC at every detailed site"}
+SO4_PER_ALK = {"value": 96.06 / 100.09, "range": None,
+               "source": "Stoichiometry: H2SO4 + CaCO3-equivalent alkalinity -> 1 mol SO4 per mol CaCO3: "
+                         "96.06/100.09 = 0.960 mg SO4 per mg alkalinity as CaCO3 neutralized. " + _UFM +
+                         ", 5-2.1.2.2 p. 108: sulfuric acid 'can yield higher sulfate levels'"}
+SILICA_TREATED_MG_L = {"value": 150.0, "range": (150.0, 180.0),
+                       "source": _UFM + ", 5-3.5.7 p. 118: 'At pH levels of 7.5 or below, maximum silica solubility "
+                                 "is 150 ppm as SiO2'; 5-3.2.5 p. 113: 'approximately 150 to 180 ppm' at 80-130 F"}
+# Untreated scale limits (no inhibitor), COC = sqrt(K / (makeup_1 x makeup_2)), all mg/L. Printed page numbers.
+# The constants are rendered as unreadable glyphs in the PDF text, so they are read from the digit pattern and
+# checked against Example 5-3 (p. 114), which test_model.py reproduces (4.3 and 14.4).
+UFM_CACO3_K = {"value": 110_000.0, "range": None,
+               "source": _UFM + ", Eq. 5-5 p. 112: C = sqrt(110000 / (TA x M_Ca)), TA = total alkalinity and "
+                         "M_Ca = Ca hardness, both as CaCO3 in makeup ('rough prediction'). Untreated: 3-5 ppm "
+                         "phosphonate raises CaCO3 solubility 'by a factor of 3 or more' (5-3.5.1.2 p. 116)"}
+UFM_CASO4_K = {"value": 1_250_000.0, "range": None,
+               "source": _UFM + ", Eq. 5-7 p. 113: C = sqrt(1250000 / (M_Ca x M_Su)), M_Su = sulfate as SO4 in makeup"}
+
+DESIGN_B_KW.update(chw_pump_w_gpm=CHW_PUMP_W_GPM["value"], cw_pump_w_gpm=CW_PUMP_W_GPM["value"],
+                   econ_pump_add_w_gpm=ECON_PUMP_ADD_W_GPM["value"], dt_chw_k=DT_CHW_K["value"],
+                   dt_cw_k=DT_CW_K["value"], tower_gpm_per_hp=TOWER_GPM_PER_HP["value"])
+DESIGN_C_KW.update(fw_pump_w_gpm=FW_PUMP_W_GPM["value"], dt_fw_k=DT_FW_K["value"],
+                   dry_gpm_per_hp=DRY_GPM_PER_HP["value"], cp_water_j_kg_k=CP_WATER_J_KG_K["value"])
+
+# --- Variable-speed heat rejection (replaces full-speed fans) --------------------------------------
+_EP = ("EnergyPlus 24.2 Engineering Reference, 'Cooling Towers and Evaporative Fluid Coolers', "
+       "https://bigladdersoftware.com/epx/docs/24-2/engineering-reference/cooling-towers-and-evaporative-fluid-coolers.html")
+_EP_IO = ("EnergyPlus 24.2 Input Output Reference, Group Condenser Equipment, CoolingTower:VariableSpeed, "
+          "https://bigladdersoftware.com/epx/docs/24-2/input-output-reference/group-condenser-equipment.html")
+YORKCALC_COEFFS = {"value": (-0.359741205, -0.055053608, 0.0023850432, 0.173926877, -0.0248473764, 0.00048430224,
+                             -0.005589849456, 0.0005770079712, -1.342427256e-05, 2.84765801111111, -0.121765149,
+                             0.0014599242, 1.680428651, -0.0166920786, -0.0007190532, -0.025485194448, 4.87491696e-05,
+                             2.719234152e-05, -0.06537662555556, -0.002278167, 0.0002500254, -0.0910565458,
+                             0.00318176316, 3.8621772e-05, -0.0034285382352, 8.56589904e-06, -1.516821552e-06),
+                   "range": None,
+                   "source": _EP + ", Variable Speed Cooling Towers Empirical Models, Table 1 (YorkCalc, York "
+                             "International 2002): approach = f(Twb, Tr, LGratio), 27 terms; valid Twb -34.4 to 26.7 C, "
+                             "range 1.1-22.2 C, water flow ratio 0.75-1.25, L/G ratio <= 8 (Table 2)"}
+T_WB_TOWER_DESIGN_C = {"value": (75.0 - 32) / 1.8, "range": None,
+                       "source": WSEC_2021 + ", Table C403.3.2(7): tower rating at 75 F entering wet bulb"}
+TOWER_FR_AIR_MIN = {"value": 0.2, "range": (0.2, 0.5),
+                    "source": _EP_IO + ", Field: Minimum Air Flow Rate Ratio: 'greater than or equal to 0.2 and less "
+                              "than or equal to 0.5, with a default value of 0.2'"}
+TOWER_FRAC_FREE_CONV = {"value": 0.125, "range": (0.0, 0.2),
+                        "source": _EP_IO + ", Field: Fraction of Tower Capacity in Free Convection Regime: '>= 0 and "
+                                  "<= 0.2, with a default value of 0.125'"}
+# Tower fan power = design power x FR_air^3 (EnergyPlus default without a curve) x fan part-load ratio when cycling.
+# Dry cooler: crossflow, both fluids unmixed, eps = 1 - exp[(NTU^0.22/Cr)(exp(-Cr NTU^0.78) - 1)]
+# (Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, Table 11.3; the EnergyPlus FluidCooler model uses the
+# same relation, _EP, 'One and Two Speed Fluid Coolers'). UA fixed from the design point; single-speed fan cycles with
+# run fraction = load / full-fan capacity (EnergyPlus: 'simple linear interpolation between two steady-state regimes').
+DESIGN_B_KW.update(yorkcalc=YORKCALC_COEFFS["value"], t_wb_tower_design_c=T_WB_TOWER_DESIGN_C["value"],
+                   fr_air_min=TOWER_FR_AIR_MIN["value"], frac_free_conv=TOWER_FRAC_FREE_CONV["value"])
