@@ -5,6 +5,7 @@ Cooling-water withdrawal, consumption, WUE, elevation penalty and replenishment 
 
 Status: milestones 1–6 complete. Full write-up: [report/report.pdf](report/report.pdf) (source `report/report.tex`; rebuild with `cd report && tectonic report.tex`).
 One-page business summary with Austin utility costs: [report/business_summary.pdf](report/business_summary.pdf).
+Interactive Tableau dashboard: [How much water does it take to cool a data center?](https://public.tableau.com/app/profile/clara.drysdale/viz/cooling_water/Coolingdashboard)
 
 ## Run
 
@@ -16,6 +17,7 @@ python model.py           # Designs A-C at detailed sites -> results/summary.csv
 python maps.py            # site figures + tornado, global maps, U.S. groundwater map (--refresh rebuilds summaries)
 python maps.py --sites-only   # just the detailed-site figure and tornado (no cartopy maps)
 python report_excel.py    # SQL queries -> results/water_report.xlsx (needs openpyxl; no weather cache)
+python tableau_export.py  # results -> tableau/cooling_water.twbx (needs tableauhyperapi; no weather cache)
 ```
 
 ## SQL and Excel report
