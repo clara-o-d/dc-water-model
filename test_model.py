@@ -364,6 +364,25 @@ def test_design_choice():
     assert abs(ch.lam_star_l_kwh[1] - 2.0) < 1e-12 and ch.lam_star_l_kwh.isna().tolist() == [True, False, True]
 
 
+def test_sql_queries():
+    """queries.sql against independent pandas results: tornado ranking, elevation-band median, file reconciliation."""
+    import pandas as pd
+
+    import report_excel as rx
+    res = {k: df for k, (_, df) in rx.run_queries(rx.load_db()).items()}
+    t = pd.read_csv("results/tornado_wue_austin_2024.csv")
+    t = t[~t.param.str.startswith("Weather")].groupby("design").head(3)
+    s = res["sensitivity"].query("site_name == 'Austin, TX'")
+    assert list(s.param_label) == list(t.param) and np.allclose(s.swing, t.swing, atol=1e-6)
+    g = pd.read_csv("results/global_sites_2024.csv")
+    low = g[g.elevation_m < 300].a_evap_l_kwh * 4 / 3
+    b = res["elevation_bands"]
+    assert b.grid_sites.sum() == len(g) and abs(b.a_wue_median[0] - low.median()) < 1e-12
+    assert res["stress_groups"].grid_sites.sum() == len(g)
+    assert (res["reconcile"].status == "match").sum() == 21 and "MISMATCH" not in set(res["reconcile"].status)
+    assert len(res["scorecard"]) == 24 and res["scorecard"].lookup_key.is_unique
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

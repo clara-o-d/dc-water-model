@@ -8,13 +8,34 @@ Status: milestones 1–6 complete. Full write-up: [report/report.pdf](report/rep
 ## Run
 
 ```bash
-pip install numpy pandas matplotlib scipy cartopy shapely requests psychrolib
+pip install numpy pandas matplotlib scipy cartopy shapely requests psychrolib openpyxl
 python test_model.py      # plain-assert checks
 python weather.py         # fetch detailed sites (2020-2024); scan SAWH cache if the npz is missing
 python model.py           # Designs A-C at detailed sites -> results/summary.csv, sites_detail.csv, elevation_sites.csv
 python maps.py            # site figures + tornado, global maps, U.S. groundwater map (--refresh rebuilds summaries)
 python maps.py --sites-only   # just the detailed-site figure and tornado (no cartopy maps)
+python report_excel.py    # SQL queries -> results/water_report.xlsx (needs openpyxl; no weather cache)
 ```
+
+## SQL and Excel report
+`report_excel.py` loads the committed result files into an in-memory SQLite database, runs the eight queries in
+[queries.sql](queries.sql), and writes [results/water_report.xlsx](results/water_report.xlsx). It stops if the result files disagree.
+
+| Query | Question | SQL used |
+|---|---|---|
+| `scorecard` | Which design uses the least water at each site? | inner join, `CASE`, `RANK` |
+| `design_pairs` | Does the design that saves water also save energy? | self-join, CTE |
+| `weather_years` | How much does WUE move between years? | `LAG`, window averages |
+| `sensitivity` | Which assumption matters most at each site? | pivot by conditional aggregation, `HAVING`, `ROW_NUMBER` |
+| `recycled_gap` | Where is there no usable recycled-water data? | cross join, left join |
+| `elevation_bands` | How do water and energy change with elevation? | range join, right join, median by window |
+| `stress_groups` | Is the low-water design still low where water is scarce? | `GROUP BY`, `HAVING`, percent of total |
+| `reconcile` | Do two result files agree? | full outer join |
+
+In the workbook, **Scenario** is a what-if calculator (`VLOOKUP`/`MATCH`, named inputs, drop-downs) for site, supply, IT load,
+COC and replenishment target. **Site matrix** compares sites on a chosen metric (`SUMIFS`, `INDEX`/`MATCH`). The other sheets hold the query results.
+[scenario_macro.bas](scenario_macro.bas) is an optional VBA macro that runs the Scenario sheet for every site at COC 2–10.
+Import it in the Visual Basic Editor and save the workbook as `.xlsm`.
 
 ## Data and caches
 
