@@ -612,8 +612,54 @@ def run_sites(detail_csv="results/sites_detail.csv", summary_csv="results/summar
     return out
 
 
+def austin_bill(m):
+    """Add monthly utility cost columns (USD) at Austin's published rates. Fixed monthly charges are left out."""
+    import assumptions as a
+
+    r = {k: v["value"] for k, v in a.AUSTIN_RATES.items()}
+    kgal = 1.0 / (a.GAL_M3 * 1e3)  # 1,000 gal per m3
+    water = np.where(m.month.between(7, 10), r["water_peak_usd_kgal"], r["water_offpeak_usd_kgal"]) + r["water_fees_usd_kgal"]
+    return m.assign(water_usd=m.withdrawal_m3 * kgal * water,
+                    wastewater_usd=(m.withdrawal_m3 - m.consumption_m3) * kgal * r["wastewater_usd_kgal"],
+                    energy_usd=m.energy_mwh * 1e3 * r["energy_usd_kwh"], demand_usd=m.peak_kw * r["demand_usd_kw_month"])
+
+
+def run_austin_monthly(out_csv="results/austin_monthly.csv"):
+    """Monthly water, facility energy and peak facility demand at Austin (potable, defaults, every weather year).
+    Utility bills need the month (seasonal water rate) and the peak hour (demand charge), which annual totals hide."""
+    import pandas as pd
+
+    import assumptions as a
+    import weather
+
+    df = weather.detailed_sites()["austin_tx"]
+    coc = site_supplies()["austin_tx"]["potable"][0]
+    parts = []
+    for d, fn, kw in (("A", design_a, a.DESIGN_A_KW), ("B", design_b, a.DESIGN_B_KW), ("C", design_c, a.DESIGN_C_KW)):
+        for year, yr in df.groupby(df.index.year):  # year by year, as in run_sites
+            h = fn(yr.t_db_c.to_numpy(), yr.rh_pct.to_numpy(), df.attrs["elevation_m"], **{**kw, "coc": coc})
+            q = kw["q_it_kw"]
+            # same full-PUE chain as annual(), hour by hour
+            site_kw = (q / ((1.0 - a.DIST_LOSS_FRAC["value"]) * a.UPS_EFF["value"])
+                       + sum(h[k] for k in ("fan_kw_e", "trim_kw_e", "pump_kw_e", "hr_fan_kw_e"))
+                       + q * a.LIGHT_W_M2["value"] / a.IT_DENSITY_W_M2["value"]) / a.XFMR_EFF["value"]
+            m = pd.DataFrame({"withdrawal_m3": h["withdrawal_kg_s"] * 3.6, "consumption_m3": h["consumption_kg_s"] * 3.6,
+                              "energy_mwh": site_kw / 1e3, "peak_kw": site_kw}, index=yr.index.month)
+            g = m.groupby(level=0).agg({"withdrawal_m3": "sum", "consumption_m3": "sum", "energy_mwh": "sum",
+                                        "peak_kw": "max"}).rename_axis("month").reset_index()
+            g.insert(0, "year", year)
+            g.insert(0, "design", d)
+            parts.append(g)
+    out = austin_bill(pd.concat(parts, ignore_index=True))
+    out.insert(0, "label", "nominal estimate from public data")
+    out.to_csv(out_csv, index=False, float_format="%.8g")
+    print(f"Wrote {out_csv}")
+    return out
+
+
 if __name__ == "__main__":
     run_sites()
     run_elevation()
     run_vwba()
     run_treatment()
+    run_austin_monthly()

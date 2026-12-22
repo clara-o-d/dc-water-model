@@ -501,3 +501,24 @@ TOWER_FRAC_FREE_CONV = {"value": 0.125, "range": (0.0, 0.2),
 # run fraction = load / full-fan capacity (EnergyPlus: 'simple linear interpolation between two steady-state regimes').
 DESIGN_B_KW.update(yorkcalc=YORKCALC_COEFFS["value"], t_wb_tower_design_c=T_WB_TOWER_DESIGN_C["value"],
                    fr_air_min=TOWER_FR_AIR_MIN["value"], frac_free_conv=TOWER_FRAC_FREE_CONV["value"])
+
+# --- Austin utility rates (business summary only; not used by the water model) ----------------
+# Read 2026-12-22. Both schedules effective 1 Oct 2026. ASSUMPTION: a month's use is billed in the same calendar month.
+_AW_RATES = ("Austin Water, 2026-2027 Water & Wastewater Rates, Commercial (effective October 1, 2026), p. 1, "
+             "https://austin.widen.net/content/6ag0jyqrkj/original/CommercialPublicRates_2027.pdf")
+_AE_RATES = ("City of Austin Electric Tariff (October 1, 2026), printed p. 19, 'Primary Voltage (Demand greater than or "
+             "equal to 20,000 kW)', inside city limits, linked from "
+             "https://austinenergy.com/rates/approved-rates-schedules/approved-electric-rates")
+AUSTIN_RATES = {
+    "water_offpeak_usd_kgal": {"value": 6.03, "source": _AW_RATES + ": volume charge, November-June bills"},
+    "water_peak_usd_kgal": {"value": 6.87, "source": _AW_RATES + ": volume charge, July-October bills"},
+    "water_fees_usd_kgal": {"value": 0.50, "source": _AW_RATES + ": reserve fund 0.05 + community benefit 0.30 + GoPurple 0.15"},
+    "wastewater_usd_kgal": {"value": 12.87, "source": _AW_RATES + ": volume 12.42 + community benefit 0.30 + GoPurple 0.15. "
+                            "ASSUMPTION: billed on blowdown only, i.e. the evaporative loss adjustment is approved (City Code "
+                            "15-9-241, needs makeup and blowdown submeters; "
+                            "https://austin.widen.net/content/nrwtrbd5x3/original/Article_14_Evaporative_Loss_.pdf)"},
+    "energy_usd_kwh": {"value": 0.04814, "source": _AE_RATES + ": energy 0.00174 + power supply 0.03805 + community benefit "
+                       "0.00174 + 0.00263 + 0.00398"},
+    "demand_usd_kw_month": {"value": 21.96, "source": _AE_RATES + ": demand 17.05 + regulatory 4.91, on each month's peak kW. "
+                            "ASSUMPTION: hourly model peak stands in for the metered 15-minute peak; power factor >= 90%"},
+}

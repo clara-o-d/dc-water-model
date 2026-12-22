@@ -1,0 +1,80 @@
+% One-page business summary. Build: cd report && tectonic business_summary.tex
+% Dollar figures: results/austin_monthly.csv (model.py run_austin_monthly), "Austin cost" sheet of results/water_report.xlsx
+\documentclass[10.5pt]{extarticle}
+\usepackage[margin=0.8in,top=0.6in,bottom=0.55in]{geometry}
+\usepackage{booktabs,array,xcolor,enumitem,titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{1F4E79}
+\titleformat{\section}{\bfseries\color{ink}}{}{0pt}{}
+\titlespacing{\section}{0pt}{8pt}{2pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{empty}
+\begin{document}
+
+{\Large\bfseries\color{ink} Choosing a cooling design for a 30\,MW data center}\\[2pt]
+{\small Clara Drysdale, December 2026. Estimate from public data; not Amazon or AWS internal numbers.}
+
+\section{Recommendation}
+\textbf{For standard air-cooled servers, cool with outside air and evaporative pads (Design A), not a chiller and cooling
+tower (Design B).} In Austin, A cuts the utility bill by about \textbf{\$1.6 million a year} (6\%) and water use by 99\%.
+If the servers can be liquid-cooled, price a liquid loop (Design C) before deciding: its bill is about \$1.3 million
+a year lower again.
+
+\section{Annual utility cost in Austin}
+\begin{center}\small
+\begin{tabular}{@{}l>{\raggedleft\arraybackslash}p{1.25in}>{\raggedleft\arraybackslash}p{1.25in}>{\raggedleft\arraybackslash}p{1.25in}@{}}
+\toprule
+2024 weather, \$ million & \textbf{A:} outside air + evaporative & \textbf{B:} chiller + cooling tower & \textbf{C:} liquid loop + dry cooler\\
+\midrule
+Water and wastewater & 0.02 & 1.20 & 0.15\\
+Electricity used & 15.03 & 16.08 & 14.85\\
+Peak electricity demand & 10.86 & 10.21 & 9.66\\
+\midrule
+\textbf{Total} & \textbf{25.91} & \textbf{27.49} & \textbf{24.65}\\
+\midrule
+Water drawn, million gallons & 1.7 & 125.0 & 14.7\\
+Highest demand in the year, MW & 49.4 & 39.5 & 39.3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{What drives the result}
+\begin{itemize}
+\item \textbf{Water is most of A's advantage.} A saves \$1.2 million a year on water and wastewater, and \$1.0 million on
+electricity used. It gives back \$0.6 million in higher peak-demand charges.
+\item \textbf{The direction holds elsewhere.} At all seven U.S.\ towns modeled, A draws 14 to 235 times less water than B
+and uses less electricity. Costs were worked out for Austin only.
+\item \textbf{It holds across weather years.} Using 2020--2024 weather, A saves \$1.2 to \$2.0 million a year over B.
+C saves \$1.0 to \$1.6 million a year over A.
+\end{itemize}
+
+\section{Risks to settle before acting}
+\begin{itemize}
+\item \textbf{A needs more power capacity.} On hot, humid days its backup cooling lifts peak demand about 10\,MW above B's.
+The larger grid connection and backup generators are not priced here, and could outweigh the savings.
+\item \textbf{Construction cost is not included} for any design. C also requires liquid-cooled servers.
+\item \textbf{A's backup cooling is assumed to be minimum-efficiency equipment.} Better units would lower its peak.
+\item \textbf{B's wastewater bill assumes the city's credit for evaporated water.} Without it, A's advantage grows by
+about \$1.2 million a year.
+\end{itemize}
+
+\section{Next step}
+Get quotes for A's extra power capacity and for C's liquid-cooling hardware. Compare them with savings of \$1.6 million
+a year (A over B) and \$1.3 million a year (C over A).
+
+\section{How this was done}
+An hourly model in Python estimates water and energy from public weather and water-quality data. SQL queries compare
+designs and check that the result files agree. An automated Excel report recalculates the bill when a rate or weather
+year changes.
+
+{\footnotesize\color{black!65}\textbf{Rates (effective October 1, 2026):}
+\href{https://austin.widen.net/content/6ag0jyqrkj/original/CommercialPublicRates_2027.pdf}{\underline{Austin Water commercial rates}};
+\href{https://austinenergy.com/rates/approved-rates-schedules/approved-electric-rates}{\underline{Austin Energy tariff}}, primary
+voltage, 20\,MW and above, inside city limits. Fixed monthly charges, taxes and water-treatment chemicals are excluded.
+\textbf{Code, workbook and full report:} \href{https://github.com/clara-o-d/dc-water-model}{\underline{github.com/clara-o-d/dc-water-model}}\par}
+\end{document}

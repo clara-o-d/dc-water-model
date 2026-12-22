@@ -4,6 +4,7 @@ Cooling-water withdrawal, consumption, WUE, elevation penalty and replenishment 
 30 MW (IT) data center. **All outputs are nominal estimates from public data, not AWS internal numbers.**
 
 Status: milestones 1–6 complete. Full write-up: [report/report.pdf](report/report.pdf) (source `report/report.tex`; rebuild with `cd report && tectonic report.tex`).
+One-page business summary with Austin utility costs: [report/business_summary.pdf](report/business_summary.pdf).
 
 ## Run
 
@@ -11,7 +12,7 @@ Status: milestones 1–6 complete. Full write-up: [report/report.pdf](report/rep
 pip install numpy pandas matplotlib scipy cartopy shapely requests psychrolib openpyxl
 python test_model.py      # plain-assert checks
 python weather.py         # fetch detailed sites (2020-2024); scan SAWH cache if the npz is missing
-python model.py           # Designs A-C at detailed sites -> results/summary.csv, sites_detail.csv, elevation_sites.csv
+python model.py           # Designs A-C at detailed sites -> results/summary.csv, sites_detail.csv, elevation_sites.csv, austin_monthly.csv
 python maps.py            # site figures + tornado, global maps, U.S. groundwater map (--refresh rebuilds summaries)
 python maps.py --sites-only   # just the detailed-site figure and tornado (no cartopy maps)
 python report_excel.py    # SQL queries -> results/water_report.xlsx (needs openpyxl; no weather cache)
@@ -33,7 +34,8 @@ python report_excel.py    # SQL queries -> results/water_report.xlsx (needs open
 | `reconcile` | Do two result files agree? | full outer join |
 
 In the workbook, **Scenario** is a what-if calculator (`VLOOKUP`/`MATCH`, named inputs, drop-downs) for site, supply, IT load,
-COC and replenishment target. **Site matrix** compares sites on a chosen metric (`SUMIFS`, `INDEX`/`MATCH`). The other sheets hold the query results.
+COC and replenishment target. **Site matrix** compares sites on a chosen metric (`SUMIFS`, `INDEX`/`MATCH`). **Austin cost** prices water, energy and
+monthly peak demand at published Austin rates (inputs in yellow). The other sheets hold the monthly data and query results.
 [scenario_macro.bas](scenario_macro.bas) is an optional VBA macro that runs the Scenario sheet for every site at COC 2–10.
 Import it in the Visual Basic Editor and save the workbook as `.xlsm`.
 

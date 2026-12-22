@@ -383,6 +383,20 @@ def test_sql_queries():
     assert len(res["scorecard"]) == 24 and res["scorecard"].lookup_key.is_unique
 
 
+def test_austin_bill():
+    """One month by hand, and the monthly file adds up to the annual results it was split from."""
+    import pandas as pd
+
+    r = m.austin_bill(pd.DataFrame({"month": [7, 1], "withdrawal_m3": [3785.411784] * 2, "consumption_m3": [0.0, 3785.411784],
+                                    "energy_mwh": [1.0, 1.0], "peak_kw": [100.0, 100.0]}))
+    assert np.allclose(r.water_usd, [7370, 6530]) and np.allclose(r.wastewater_usd, [12870, 0])
+    assert np.allclose(r.energy_usd, 48.14) and np.allclose(r.demand_usd, 2196)
+    g = pd.read_csv("results/austin_monthly.csv").query("year == 2024").groupby("design").sum(numeric_only=True)
+    s = pd.read_csv("results/summary.csv").query("site == 'austin_tx'").set_index("design")
+    assert np.allclose(g.withdrawal_m3, s.withdrawal_m3, rtol=1e-4)
+    assert np.allclose(g.energy_mwh, s.pue_full * 30 * 8784, rtol=1e-4)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

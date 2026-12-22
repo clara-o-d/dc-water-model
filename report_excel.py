@@ -229,6 +229,76 @@ def matrix_sheet(wb, sc):
         ws.column_dimensions[c].width = w
 
 
+def austin_sheets(wb):
+    """Austin utility bill: rates are inputs, monthly bills are formulas, and the summary adds them up by design."""
+    m = pd.read_csv(RESULTS / "austin_monthly.csv")
+    ws, dt = wb.create_sheet("Austin cost"), wb.create_sheet("austin_monthly")
+    ws.sheet_view.showGridLines = False
+    put(ws, "A1", "Austin utility cost by cooling design", bold=True, size=14)
+    put(ws, "A2", f"{LABEL} 30 MW IT load. Rates effective Oct 1, 2026. Excludes construction, chemicals and fixed "
+                  "monthly charges.", color="7F7F7F", size=9)
+    labels = {"water_offpeak_usd_kgal": "Water, Nov-Jun ($/1,000 gal)", "water_peak_usd_kgal": "Water, Jul-Oct ($/1,000 gal)",
+              "water_fees_usd_kgal": "Water fees ($/1,000 gal)", "wastewater_usd_kgal": "Wastewater incl. fees ($/1,000 gal)",
+              "energy_usd_kwh": "Electric energy ($/kWh)", "demand_usd_kw_month": "Electric peak demand ($/kW-month)"}
+    put(ws, "A4", "Weather year")
+    put(ws, "B4", 2024, color="0000FF", fill=INPUT)
+    dv = DataValidation(type="list", formula1='"2020,2021,2022,2023,2024"')
+    dv.showErrorMessage = True
+    ws.add_data_validation(dv)
+    dv.add("B4")
+    for r, (k, lab) in enumerate(labels.items(), 5):
+        put(ws, f"A{r}", lab)
+        put(ws, f"B{r}", a.AUSTIN_RATES[k]["value"], fmt="0.00000" if k == "energy_usd_kwh" else "0.00", color="0000FF", fill=INPUT)
+        put(ws, f"C{r}", a.AUSTIN_RATES[k]["source"], color="7F7F7F", size=8)
+    put(ws, "A11", "m³ per 1,000 gal")
+    put(ws, "B11", a.GAL_M3 * 1e3, fmt="0.000000")
+
+    n = len(m) + 4
+    put(dt, "A1", "Monthly model results and utility cost at Austin", bold=True, size=11)
+    put(dt, "A2", f"{LABEL} Columns H to K are formulas on the rates in 'Austin cost'.", color="7F7F7F", size=9)
+    cols = ["design", "year", "month", "withdrawal_m3", "consumption_m3", "energy_mwh", "peak_kw",
+            "water_usd", "wastewater_usd", "energy_usd", "demand_usd"]
+    for j, col in enumerate(cols, 1):
+        L = get_column_letter(j)
+        put(dt, f"{L}4", col, bold=True, color="FFFFFF", fill=HEAD)
+        dt.column_dimensions[L].width = 17
+        if j <= 7:
+            for i, v in enumerate(m[col].tolist(), 5):
+                put(dt, f"{L}{i}", v, fmt="#,##0" if j > 3 else "General")
+    R = "'Austin cost'!$B$"
+    for i in range(5, n + 1):
+        for L, f in (("H", f"=D{i}/{R}11*(IF(AND(C{i}>=7,C{i}<=10),{R}6,{R}5)+{R}7)"), ("I", f"=(D{i}-E{i})/{R}11*{R}8"),
+                     ("J", f"=F{i}*1000*{R}9"), ("K", f"=G{i}*{R}10")):
+            put(dt, f"{L}{i}", f, fmt="$#,##0")
+    dt.freeze_panes = "A5"
+
+    header(ws, 13, ["Annual cost, chosen year", "A: outside air + evaporative", "B: chiller + cooling tower",
+                    "C: liquid loop + dry cooler", "A saves vs. B", "C saves vs. A"])
+    ws.row_dimensions[13].height = 30
+    crit = lambda c, yr: f"austin_monthly!$A$5:$A${n},{c}$14,austin_monthly!$B$5:$B${n},{yr}"
+    put(ws, "A14", "Design code", color="7F7F7F", size=9)
+    for c, d in zip("BCD", "ABC"):
+        put(ws, f"{c}14", d, color="7F7F7F", size=9).alignment = Alignment(horizontal="right")
+    for r, (lab, col) in enumerate((("Water", "H"), ("Wastewater", "I"), ("Electric energy", "J"), ("Electric peak demand", "K")), 15):
+        put(ws, f"A{r}", lab)
+        for c in "BCD":
+            put(ws, f"{c}{r}", f"=SUMIFS(austin_monthly!${col}$5:${col}${n},{crit(c, '$B$4')})", fmt="$#,##0")
+    put(ws, "A19", "Total", bold=True)
+    for c in "BCD":
+        put(ws, f"{c}19", f"=SUM({c}15:{c}18)", fmt="$#,##0", bold=True)
+    header(ws, 21, ["Total by weather year", "A", "B", "C", "A saves vs. B", "C saves vs. A"])
+    for r, yr in enumerate(range(2020, 2025), 22):
+        put(ws, f"A{r}", yr).alignment = Alignment(horizontal="left")
+        for c in "BCD":
+            put(ws, f"{c}{r}", "=" + "+".join(f"SUMIFS(austin_monthly!${x}$5:${x}${n},{crit(c, f'$A{r}')})" for x in "HIJK"),
+                fmt="$#,##0")
+    for r in [*range(15, 20), *range(22, 27)]:
+        put(ws, f"E{r}", f"=C{r}-B{r}", fmt="$#,##0;-$#,##0", bold=r == 19)
+        put(ws, f"F{r}", f"=B{r}-D{r}", fmt="$#,##0;-$#,##0", bold=r == 19)
+    for c, w in zip("ABCDEF", (36, 26, 26, 26, 16, 16)):
+        ws.column_dimensions[c].width = w
+
+
 def build(out=RESULTS / "water_report.xlsx"):
     con = load_db()
     res = run_queries(con)
@@ -240,6 +310,7 @@ def build(out=RESULTS / "water_report.xlsx"):
     wb.remove(wb.active)
     scenario_sheet(wb, sc)
     matrix_sheet(wb, sc)
+    austin_sheets(wb)
     for name, (question, df) in res.items():
         query_sheet(wb, name, question, df)
     ws = wb.create_sheet("Lists")
